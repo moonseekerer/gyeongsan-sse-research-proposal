@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Map, QrCode, BarChart3, Compass, Wallet, CheckCircle } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Map, QrCode, TableProperties, Check } from 'lucide-react';
 import { ExploreScreen } from './components/ExploreScreen';
 import { PassQrScreen } from './components/PassQrScreen';
 import { AdminDashboardScreen } from './components/AdminDashboardScreen';
@@ -28,15 +28,19 @@ export function App() {
   const [transactions, setTransactions] = useState<PassTransaction[]>(INITIAL_TRANSACTIONS);
   const [preselectedLodgingId, setPreselectedLodgingId] = useState<string | undefined>();
   const [preselectedPartnerId, setPreselectedPartnerId] = useState<string | undefined>();
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, [activeTab]);
 
   const activePass = passes.find((p) => p.id === activePassId) ?? passes[0];
 
-  const showToast = (msg: string) => {
-    setToastMessage(msg);
+  const showStatus = (msg: string) => {
+    setStatusMessage(msg);
     window.setTimeout(() => {
-      setToastMessage((prev) => (prev === msg ? null : prev));
-    }, 3200);
+      setStatusMessage((prev) => (prev === msg ? null : prev));
+    }, 3400);
   };
 
   const handleSelectForPassIssue = (lodgingId: string) => {
@@ -82,7 +86,7 @@ export function App() {
       id: `tx-${Date.now()}`,
       passCode: code,
       placeId: lodging.id,
-      placeName: `${lodging.name} (${nights}박 패스 발급)`,
+      placeName: `${lodging.name} (${nights}박 발급)`,
       category: 'lodging',
       region: lodging.region,
       amount: grant,
@@ -93,7 +97,7 @@ export function App() {
     setPasses((prev) => [newPass, ...prev]);
     setActivePassId(newPass.id);
     setTransactions((prev) => [newTx, ...prev]);
-    showToast(`${holderName}님의 경산 머뭄패스(${grant.toLocaleString()}원)가 발급되었습니다.`);
+    showStatus(`${holderName} 머뭄패스(${code} · ${grant.toLocaleString()}원) 발급 완료`);
   };
 
   const handleSpendVoucher = (passId: string, partnerId: string, amount: number) => {
@@ -119,7 +123,7 @@ export function App() {
     };
 
     setTransactions((prev) => [newTx, ...prev]);
-    showToast(`${partner.name}에서 ${amount.toLocaleString()}원 QR 바우처 결제가 완료되었습니다.`);
+    showStatus(`${partner.name} ${amount.toLocaleString()}원 QR 바우처 차감 완료`);
   };
 
   const handleCollectStamp = (passId: string, landmarkName: string) => {
@@ -140,7 +144,7 @@ export function App() {
       id: `tx-${Date.now()}`,
       passCode: pass.code,
       placeId: `stamp-${Date.now()}`,
-      placeName: `${landmarkName} 스탬프 보너스 적립`,
+      placeName: `${landmarkName} 스탬프 보너스`,
       category: 'landmark',
       region: pass.region,
       amount: bonus,
@@ -149,29 +153,31 @@ export function App() {
     };
 
     setTransactions((prev) => [newTx, ...prev]);
-    showToast(`${landmarkName} 스탬프 인증 완료! 보너스 바우처 +2,000원이 적립되었습니다.`);
+    showStatus(`${landmarkName} 스탬프 인증 완료 (+2,000원 가산)`);
   };
 
   return (
     <div className="app-shell">
-      {/* Contest Demo Ribbon */}
-      <div className="demo-ribbon">
-        <span className="demo-ribbon-tag">제3회 공유숙박 지역관광 공모전 시연 MVP</span>
-        <span>
-          경산시 읍·면 빈집 공유숙박 연계 체류형 관광 패스 · 숙소/상점/체험/통계는 시연용 샘플 데이터입니다
-        </span>
+      {/* Official Municipal Notice Strip */}
+      <div className="notice-strip">
+        <div className="notice-strip-inner">
+          <span>
+            제3회 공유숙박을 활용한 지역관광 활성화 방안 공모전 시연 MVP · 표기된 숙소·가맹점·통계는 시연용 샘플 데이터입니다
+          </span>
+          <span className="notice-code">DOC-GS-STAYLINK-2026</span>
+        </div>
       </div>
 
-      {/* Sticky Header */}
+      {/* Printed Municipal Masthead */}
       <header className="app-header">
         <div className="header-inner">
           <div className="brand-lockup">
-            <div className="brand-mark" aria-hidden="true">
-              <Compass size={22} />
+            <div className="brand-seal" aria-hidden="true">
+              경
             </div>
             <div>
               <div className="brand-title">경산 머뭄패스</div>
-              <div className="brand-sub">Gyeongsan Stay-Link Pass</div>
+              <div className="brand-sub">GYEONGSAN STAY-LINK PASS</div>
             </div>
           </div>
 
@@ -182,8 +188,8 @@ export function App() {
               className={`nav-tab ${activeTab === 'explore' ? 'active' : ''}`}
               onClick={() => setActiveTab('explore')}
             >
-              <Map size={16} />
-              지도 · 탐색
+              <Map size={15} strokeWidth={1.75} />
+              지도 · 거점 대장
             </button>
             <button
               id="nav-tab-pass"
@@ -191,7 +197,7 @@ export function App() {
               className={`nav-tab ${activeTab === 'pass' ? 'active' : ''}`}
               onClick={() => setActiveTab('pass')}
             >
-              <QrCode size={16} />
+              <QrCode size={15} strokeWidth={1.75} />
               머뭄패스 QR
             </button>
             <button
@@ -200,24 +206,25 @@ export function App() {
               className={`nav-tab ${activeTab === 'admin' ? 'active' : ''}`}
               onClick={() => setActiveTab('admin')}
             >
-              <BarChart3 size={16} />
-              운영 대시보드
+              <TableProperties size={15} strokeWidth={1.75} />
+              운영 통계 원장
             </button>
           </nav>
 
-          <button
-            type="button"
-            className="header-balance-pill"
-            onClick={() => setActiveTab('pass')}
-            title="내 머뭄패스 QR 열기"
-          >
-            <Wallet size={15} />
-            <span>바우처 잔액 {activePass.balance.toLocaleString()}원</span>
-          </button>
+          <div className="header-ledger">
+            <button
+              type="button"
+              className="header-balance-btn num"
+              onClick={() => setActiveTab('pass')}
+              title="활성 머뭄패스 QR 화면으로 이동"
+            >
+              <span>바우처 잔액</span>
+              <strong>{activePass.balance.toLocaleString()}원</strong>
+            </button>
+          </div>
         </div>
       </header>
 
-      {/* Main Content */}
       <main className="main-content">
         {activeTab === 'explore' && (
           <ExploreScreen
@@ -246,18 +253,18 @@ export function App() {
       <footer className="app-footer">
         <div className="footer-inner">
           <span>
-            <strong>경산 머뭄패스 (Gyeongsan Stay-Link Pass)</strong> — 제3회 공유숙박을 활용한 지역관광 활성화 방안 공모전 프로토타입
+            <strong>경산 머뭄패스 (Gyeongsan Stay-Link Pass)</strong> · 제3회 공유숙박 지역관광 공모전 시연 프로토타입
           </span>
           <span>
-            Open-source dependencies: React (MIT), Vite (MIT), Leaflet (BSD-2-Clause), qrcode.react (ISC/MIT), Recharts (MIT), Lucide (ISC)
+            의존성 라이선스: React (MIT) · Vite (MIT) · Leaflet (BSD-2-Clause) · qrcode.react (ISC/MIT) · Recharts (MIT) · Lucide (ISC)
           </span>
         </div>
       </footer>
 
-      {toastMessage && (
-        <div className="toast" role="status" aria-live="polite">
-          <CheckCircle size={17} color="#7de0b7" />
-          <span>{toastMessage}</span>
+      {statusMessage && (
+        <div className="status-banner" role="status" aria-live="polite">
+          <Check size={15} strokeWidth={2.25} />
+          <span>{statusMessage}</span>
         </div>
       )}
     </div>

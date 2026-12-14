@@ -1,18 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import {
-  MapPin,
-  Search,
-  Home,
-  Store,
-  Sparkles,
-  Landmark,
-  Clock,
-  Ticket,
-  ArrowRight,
-  Tag,
-} from 'lucide-react';
+import { Search, ArrowRight } from 'lucide-react';
 import {
   CATEGORY_META,
   GYEONGSAN_CENTER,
@@ -30,36 +19,26 @@ interface ExploreScreenProps {
 
 const createMarkerIcon = (category: PlaceCategory, isSelected: boolean) => {
   const color = CATEGORY_META[category].color;
-  const size = isSelected ? 34 : 26;
-  const ring = isSelected
-    ? `box-shadow: 0 0 0 4px rgba(29, 86, 66, 0.28), 0 4px 10px rgba(0,0,0,0.3);`
-    : `box-shadow: 0 2px 6px rgba(0,0,0,0.28);`;
-  const symbol =
-    category === 'lodging'
-      ? '숙'
-      : category === 'shop'
-        ? '상'
-        : category === 'experience'
-          ? '체'
-          : '명';
+  const size = isSelected ? 30 : 24;
+  const border = isSelected ? '2px solid #111613' : '1.5px solid #ffffff';
+  const outline = isSelected ? 'outline: 2px solid #ffffff;' : '';
 
   return L.divIcon({
     className: 'custom-gyeongsan-marker',
     html: `<div style="
       width:${size}px;
       height:${size}px;
-      border-radius:50%;
       background:${color};
       color:#ffffff;
-      border:2.5px solid #ffffff;
+      border:${border};
+      ${outline}
       display:flex;
       align-items:center;
       justify-content:center;
       font-weight:800;
-      font-size:${isSelected ? '13px' : '11px'};
+      font-size:${isSelected ? '12px' : '11px'};
       font-family:'Noto Sans KR', sans-serif;
-      ${ring}
-    ">${symbol}</div>`,
+    ">${CATEGORY_META[category].markerCode}</div>`,
     iconSize: [size, size],
     iconAnchor: [size / 2, size / 2],
     popupAnchor: [0, -size / 2],
@@ -102,14 +81,14 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
     [filteredPlaces, selectedPlaceId]
   );
 
-  // Initialize Leaflet map once
   useEffect(() => {
     if (!mapContainerRef.current || mapInstanceRef.current) return;
 
     const map = L.map(mapContainerRef.current, {
       center: GYEONGSAN_CENTER,
       zoom: 11,
-      scrollWheelZoom: true,
+      scrollWheelZoom: false,
+      touchZoom: true,
     });
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -127,7 +106,6 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
     };
   }, []);
 
-  // Update markers whenever filteredPlaces or selectedPlaceId changes
   useEffect(() => {
     const map = mapInstanceRef.current;
     const layer = markersLayerRef.current;
@@ -143,13 +121,14 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
       });
 
       marker.bindPopup(
-        `<div style="font-family:'Noto Sans KR',sans-serif; min-width:190px;">
-          <div style="font-size:11px;font-weight:700;color:${CATEGORY_META[place.category].color};margin-bottom:2px;">
-            ${CATEGORY_META[place.category].label} · ${place.region}
+        `<div class="gs-map-popup">
+          <div class="gs-map-popup-meta" style="color:${CATEGORY_META[place.category].color};">
+            ${CATEGORY_META[place.category].shortLabel} · ${place.region}
           </div>
-          <div style="font-size:13px;font-weight:700;color:#1a2420;margin-bottom:4px;">${place.name}</div>
-          <div style="font-size:11px;color:#4a5952;line-height:1.4;">${place.summary}</div>
-        </div>`
+          <div class="gs-map-popup-title">${place.name}</div>
+          <div class="gs-map-popup-summary">${place.summary}</div>
+        </div>`,
+        { maxWidth: 230 }
       );
 
       marker.on('click', () => {
@@ -163,11 +142,10 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
     });
   }, [filteredPlaces, selectedPlace]);
 
-  // Smooth pan when selectedPlace changes
   const handleSelectPlace = (place: PlaceItem) => {
     setSelectedPlaceId(place.id);
     if (mapInstanceRef.current) {
-      mapInstanceRef.current.flyTo([place.lat, place.lng], 13, { duration: 0.6 });
+      mapInstanceRef.current.flyTo([place.lat, place.lng], 13, { duration: 0.5 });
     }
   };
 
@@ -183,235 +161,263 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
   );
 
   return (
-    <section aria-label="경산 머뭄패스 지도 및 목록 탐색">
-      <div className="screen-intro">
+    <section aria-label="경산시 빈집숙박 및 가맹점 지도 탐색">
+      <div className="doc-header">
         <div>
-          <h1>경산 빈집숙박 · 로컬상점 · 체험 지도</h1>
+          <div className="doc-kicker">01 / DIRECTORY &amp; MAP LEDGER</div>
+          <h1>경산시 빈집 공유숙박 · 로컬 가맹점 · 체험 거점 대장</h1>
           <p>
-            자인면·와촌면·남산면·하양읍·압량읍 빈집 공유숙박과 로컬 가맹점, 갓바위·반곡지·삼성현·자인단오제를 한눈에 탐색하세요.
+            대상 권역: 자인면·와촌면·남산면·하양읍·압량읍 (빈집숙박 5 · 로컬상점 5 · 지역체험 4 · 실제 명소 4).
+            숙박 1박당 30,000원, 2박 50,000원, 3박 70,000원의 바우처가 연계 가맹점에서 사용됩니다.
           </p>
         </div>
-        <span className="badge badge-sample">표시 항목 {filteredPlaces.length}곳 · 공모전 시연 샘플 포함</span>
+        <div className="doc-meta-right num">
+          <div>조회 결과: <strong>{filteredPlaces.length}개소</strong> / 전체 {counts.all}개소</div>
+          <div>데이터 구분: [샘플] 가상 숙소·가맹점 + 경산 실제 명소</div>
+        </div>
       </div>
 
-      {/* Filter Bar */}
-      <div className="card filter-bar">
-        <div className="search-box">
-          <Search size={16} className="search-icon" />
-          <input
-            id="explore-search-input"
-            type="text"
-            placeholder="숙소, 상점, 체험, 명소 검색 (예: 반곡지, 대추, 갓바위, 자인단오제)"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
+      {/* Filter Ledger Bar */}
+      <div className="filter-ledger">
+        <div className="filter-row">
+          <span className="filter-label">키워드</span>
+          <div className="search-wrap">
+            <Search size={15} strokeWidth={1.75} className="search-icon" />
+            <input
+              id="explore-search-input"
+              type="text"
+              placeholder="숙소명, 가맹점명, 권역, 명소 입력 (예: 반곡지, 대추, 갓바위, 자인단오제)"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
         </div>
 
-        <div className="chip-group" role="group" aria-label="카테고리 필터">
-          <button
-            type="button"
-            className={`chip ${selectedCategory === 'ALL' ? 'active' : ''}`}
-            onClick={() => setSelectedCategory('ALL')}
-          >
-            전체 ({counts.all})
-          </button>
-          <button
-            type="button"
-            className={`chip ${selectedCategory === 'lodging' ? 'active' : ''}`}
-            onClick={() => setSelectedCategory('lodging')}
-          >
-            <Home size={13} style={{ marginRight: 4, verticalAlign: '-2px' }} />
-            빈집숙박 ({counts.lodging})
-          </button>
-          <button
-            type="button"
-            className={`chip ${selectedCategory === 'shop' ? 'active' : ''}`}
-            onClick={() => setSelectedCategory('shop')}
-          >
-            <Store size={13} style={{ marginRight: 4, verticalAlign: '-2px' }} />
-            로컬상점 ({counts.shop})
-          </button>
-          <button
-            type="button"
-            className={`chip ${selectedCategory === 'experience' ? 'active' : ''}`}
-            onClick={() => setSelectedCategory('experience')}
-          >
-            <Sparkles size={13} style={{ marginRight: 4, verticalAlign: '-2px' }} />
-            지역체험 ({counts.experience})
-          </button>
-          <button
-            type="button"
-            className={`chip ${selectedCategory === 'landmark' ? 'active' : ''}`}
-            onClick={() => setSelectedCategory('landmark')}
-          >
-            <Landmark size={13} style={{ marginRight: 4, verticalAlign: '-2px' }} />
-            대표명소 ({counts.landmark})
-          </button>
-        </div>
-
-        <div className="chip-group" role="group" aria-label="읍면 지역 필터">
-          <button
-            type="button"
-            className={`chip ${selectedRegion === 'ALL' ? 'active' : ''}`}
-            onClick={() => setSelectedRegion('ALL')}
-          >
-            경산 전체
-          </button>
-          {REGIONS.map((region) => (
+        <div className="filter-row">
+          <span className="filter-label">분류</span>
+          <div className="seg-group" role="group" aria-label="카테고리 필터">
             <button
-              key={region}
               type="button"
-              className={`chip ${selectedRegion === region ? 'active' : ''}`}
-              onClick={() => setSelectedRegion(region)}
+              className={`seg-btn num ${selectedCategory === 'ALL' ? 'active' : ''}`}
+              onClick={() => setSelectedCategory('ALL')}
             >
-              {region}
+              전체 ({counts.all})
             </button>
-          ))}
+            <button
+              type="button"
+              className={`seg-btn num ${selectedCategory === 'lodging' ? 'active' : ''}`}
+              onClick={() => setSelectedCategory('lodging')}
+            >
+              빈집숙박 ({counts.lodging})
+            </button>
+            <button
+              type="button"
+              className={`seg-btn num ${selectedCategory === 'shop' ? 'active' : ''}`}
+              onClick={() => setSelectedCategory('shop')}
+            >
+              로컬상점 ({counts.shop})
+            </button>
+            <button
+              type="button"
+              className={`seg-btn num ${selectedCategory === 'experience' ? 'active' : ''}`}
+              onClick={() => setSelectedCategory('experience')}
+            >
+              지역체험 ({counts.experience})
+            </button>
+            <button
+              type="button"
+              className={`seg-btn num ${selectedCategory === 'landmark' ? 'active' : ''}`}
+              onClick={() => setSelectedCategory('landmark')}
+            >
+              대표명소 ({counts.landmark})
+            </button>
+          </div>
+        </div>
+
+        <div className="filter-row">
+          <span className="filter-label">읍·면</span>
+          <div className="seg-group" role="group" aria-label="읍면 권역 필터">
+            <button
+              type="button"
+              className={`seg-btn ${selectedRegion === 'ALL' ? 'active' : ''}`}
+              onClick={() => setSelectedRegion('ALL')}
+            >
+              경산 전체
+            </button>
+            {REGIONS.map((region) => (
+              <button
+                key={region}
+                type="button"
+                className={`seg-btn ${selectedRegion === region ? 'active' : ''}`}
+                onClick={() => setSelectedRegion(region)}
+              >
+                {region}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
-      {/* Map + List Grid */}
-      <div className="explore-grid">
-        <div className="map-panel">
-          <div className="card" style={{ overflow: 'hidden' }}>
+      {/* Split Panel: Left Map + Spec Sheet | Right Directory Ledger */}
+      <div className="explore-split">
+        <div className="map-column">
+          <div className="panel">
+            <div className="panel-header">
+              <span className="panel-title">경산시 읍·면 거점 위치도</span>
+              <span className="panel-caption">마커 또는 우측 대장 행 선택 시 상세 명세 표시</span>
+            </div>
             <div ref={mapContainerRef} className="map-container" aria-label="경산시 인터랙티브 지도" />
-            <div className="map-legend">
+            <div className="map-legend-bar">
               <div className="legend-items">
                 <span>
-                  <span className="legend-dot" style={{ background: CATEGORY_META.lodging.color }} />
-                  빈집숙박(숙)
+                  <span className="legend-swatch" style={{ backgroundColor: CATEGORY_META.lodging.color }} />
+                  숙: 빈집숙박
                 </span>
                 <span>
-                  <span className="legend-dot" style={{ background: CATEGORY_META.shop.color }} />
-                  로컬상점(상)
+                  <span className="legend-swatch" style={{ backgroundColor: CATEGORY_META.shop.color }} />
+                  상: 로컬상점
                 </span>
                 <span>
-                  <span className="legend-dot" style={{ background: CATEGORY_META.experience.color }} />
-                  지역체험(체)
+                  <span className="legend-swatch" style={{ backgroundColor: CATEGORY_META.experience.color }} />
+                  체: 지역체험
                 </span>
                 <span>
-                  <span className="legend-dot" style={{ background: CATEGORY_META.landmark.color }} />
-                  대표명소(명)
+                  <span className="legend-swatch" style={{ backgroundColor: CATEGORY_META.landmark.color }} />
+                  명: 대표명소
                 </span>
               </div>
-              <span>OpenStreetMap · 경산시 읍·면 권역</span>
+              <span>OpenStreetMap · 경산시 권역</span>
             </div>
           </div>
 
           {selectedPlace && (
-            <div className="place-detail-drawer">
-              <div className="place-card-top">
+            <div className="panel">
+              <div className="panel-header">
                 <div>
-                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 6 }}>
-                    <span className={`badge ${CATEGORY_META[selectedPlace.category].badgeClass}`}>
-                      {CATEGORY_META[selectedPlace.category].label}
-                    </span>
-                    <span className="badge badge-sample">{selectedPlace.region}</span>
-                    <span className="badge badge-sample">
-                      {selectedPlace.isSampleData ? '시연용 샘플 데이터' : '경산 실제 명소'}
-                    </span>
-                  </div>
-                  <h2 style={{ fontSize: '1.18rem', fontWeight: 800 }}>{selectedPlace.name}</h2>
+                  <span className="panel-title">{selectedPlace.name}</span>
                 </div>
-                {selectedPlace.occupancyRate !== undefined && (
-                  <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>샘플 가동률</div>
-                    <div style={{ fontSize: '1.1rem', fontWeight: 800, color: 'var(--brand-primary)' }}>
-                      {selectedPlace.occupancyRate}%
-                    </div>
-                  </div>
-                )}
+                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+                  <span className={`tag ${CATEGORY_META[selectedPlace.category].tagClass}`}>
+                    {CATEGORY_META[selectedPlace.category].label}
+                  </span>
+                  <span className="tag-sample">·</span>
+                  <span className="tag tag-sample">{selectedPlace.region}</span>
+                  <span className="tag-sample">·</span>
+                  <span className="tag tag-sample">
+                    {selectedPlace.isSampleData ? '시연용 샘플' : '실제 명소'}
+                  </span>
+                </div>
               </div>
 
-              <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginBottom: 12 }}>
-                {selectedPlace.description}
-              </p>
+              <table className="spec-table">
+                <tbody>
+                  <tr>
+                    <th>개요</th>
+                    <td>{selectedPlace.description}</td>
+                  </tr>
+                  <tr>
+                    <th>소재지</th>
+                    <td>{selectedPlace.address}</td>
+                  </tr>
+                  <tr>
+                    <th>운영시간</th>
+                    <td className="num">{selectedPlace.operatingHours}</td>
+                  </tr>
+                  <tr>
+                    <th>이용요금</th>
+                    <td className="num">{selectedPlace.priceRange}</td>
+                  </tr>
+                  <tr>
+                    <th>패스 혜택</th>
+                    <td style={{ fontWeight: 700, color: 'var(--brand-primary)' }}>
+                      {selectedPlace.highlightBenefit}
+                    </td>
+                  </tr>
+                  {selectedPlace.occupancyRate !== undefined && (
+                    <tr>
+                      <th>시연 가동률</th>
+                      <td className="num">
+                        <strong>{selectedPlace.occupancyRate}%</strong> (최대 {selectedPlace.maxGuests}인 · 연계 명소: {selectedPlace.linkedLandmark})
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
 
-              <div className="place-meta" style={{ marginBottom: 12 }}>
-                <span>
-                  <MapPin size={13} style={{ verticalAlign: '-2px', marginRight: 3 }} />
-                  {selectedPlace.address}
-                </span>
-                <span>
-                  <Clock size={13} style={{ verticalAlign: '-2px', marginRight: 3 }} />
-                  {selectedPlace.operatingHours}
-                </span>
-                <span>
-                  <Tag size={13} style={{ verticalAlign: '-2px', marginRight: 3 }} />
-                  {selectedPlace.priceRange}
-                </span>
-              </div>
-
-              <div className="place-benefit" style={{ marginBottom: 14 }}>
-                <Ticket size={15} />
-                <span>{selectedPlace.highlightBenefit}</span>
-              </div>
-
-              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                {selectedPlace.category === 'lodging' && (
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    onClick={() => onSelectForPassIssue(selectedPlace.id)}
-                  >
-                    이 숙소로 데모 머뭄패스 발급
-                    <ArrowRight size={15} />
-                  </button>
-                )}
-                {selectedPlace.voucherEligible && (
-                  <button
-                    type="button"
-                    className="btn btn-accent"
-                    onClick={() => onSelectForVoucherSpend(selectedPlace.id)}
-                  >
-                    이 가맹점에서 QR 바우처 사용 시연
-                    <ArrowRight size={15} />
-                  </button>
-                )}
-              </div>
+              {(selectedPlace.category === 'lodging' || selectedPlace.voucherEligible) && (
+                <div
+                  className="panel-body"
+                  style={{ borderTop: '1px solid var(--rule-hairline)', display: 'flex', gap: 8, flexWrap: 'wrap' }}
+                >
+                  {selectedPlace.category === 'lodging' && (
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      onClick={() => onSelectForPassIssue(selectedPlace.id)}
+                    >
+                      이 숙소로 데모 머뭄패스 발급
+                      <ArrowRight size={15} strokeWidth={1.75} />
+                    </button>
+                  )}
+                  {selectedPlace.voucherEligible && (
+                    <button
+                      type="button"
+                      className="btn btn-accent"
+                      onClick={() => onSelectForVoucherSpend(selectedPlace.id)}
+                    >
+                      이 가맹점에서 QR 바우처 결제 시연
+                      <ArrowRight size={15} strokeWidth={1.75} />
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
           )}
         </div>
 
-        {/* Place Cards List */}
-        <div className="place-list" aria-label="장소 목록">
-          {filteredPlaces.length === 0 ? (
-            <div className="card" style={{ padding: 32, textAlign: 'center', color: 'var(--text-muted)' }}>
-              검색 조건에 맞는 경산 장소가 없습니다. 필터를 초기화해 주세요.
-            </div>
-          ) : (
-            filteredPlaces.map((place) => {
-              const isSelected = selectedPlace?.id === place.id;
-              return (
-                <article
-                  key={place.id}
-                  className={`card place-card ${isSelected ? 'selected' : ''}`}
-                  onClick={() => handleSelectPlace(place)}
-                >
-                  <div className="place-card-top">
-                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                      <span className={`badge ${CATEGORY_META[place.category].badgeClass}`}>
+        {/* Directory Ledger */}
+        <div className="panel">
+          <div className="panel-header">
+            <span className="panel-title">거점 목록 대장</span>
+            <span className="panel-caption num">{filteredPlaces.length}건</span>
+          </div>
+          <div className="ledger-list-wrap" aria-label="경산 거점 목록">
+            {filteredPlaces.length === 0 ? (
+              <div className="panel-body" style={{ color: 'var(--ink-muted)' }}>
+                검색 조건에 해당하는 거점이 없습니다. 필터를 초기화해 주세요.
+              </div>
+            ) : (
+              filteredPlaces.map((place) => {
+                const isSelected = selectedPlace?.id === place.id;
+                return (
+                  <button
+                    key={place.id}
+                    type="button"
+                    className={`ledger-row ${isSelected ? 'selected' : ''}`}
+                    onClick={() => handleSelectPlace(place)}
+                  >
+                    <div className="ledger-row-head">
+                      <span className="ledger-row-title">{place.name}</span>
+                      <span className="ledger-row-price num">{place.priceRange}</span>
+                    </div>
+                    <div className="ledger-row-tags">
+                      <span className={`tag ${CATEGORY_META[place.category].tagClass}`}>
                         {CATEGORY_META[place.category].shortLabel}
                       </span>
-                      <span className="badge badge-sample">{place.region}</span>
-                      {place.isSampleData && <span className="badge badge-sample">샘플</span>}
+                      <span className="tag-sample">·</span>
+                      <span className="tag tag-sample">{place.region}</span>
+                      <span className="tag-sample">·</span>
+                      <span className="tag tag-sample">
+                        {place.isSampleData ? '샘플' : '실제 명소'}
+                      </span>
                     </div>
-                    <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-secondary)' }}>
-                      {place.priceRange}
-                    </span>
-                  </div>
-
-                  <h3 className="place-card-title">{place.name}</h3>
-                  <p className="place-summary">{place.summary}</p>
-
-                  <div className="place-benefit">
-                    <Ticket size={14} style={{ flexShrink: 0 }} />
-                    <span>{place.highlightBenefit}</span>
-                  </div>
-                </article>
-              );
-            })
-          )}
+                    <div className="ledger-row-summary">{place.summary}</div>
+                    <div className="ledger-row-benefit">혜택: {place.highlightBenefit}</div>
+                  </button>
+                );
+              })
+            )}
+          </div>
         </div>
       </div>
     </section>

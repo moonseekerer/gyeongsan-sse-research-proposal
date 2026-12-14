@@ -7,11 +7,10 @@ import {
   YAxis,
   Tooltip,
   CartesianGrid,
-  AreaChart,
-  Area,
+  LineChart,
+  Line,
   Legend,
 } from 'recharts';
-import { Users, TicketCheck, Coins, BedDouble, TrendingUp, Store } from 'lucide-react';
 import {
   BASE_SHOP_SPEND,
   INITIAL_PASSES,
@@ -31,8 +30,8 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
   passes,
   transactions,
 }) => {
-  // Compute live deltas created during this interactive demo session
   const sessionNewPassesCount = Math.max(0, passes.length - INITIAL_PASSES.length);
+
   const sessionNewSpends = useMemo(() => {
     const initialIds = new Set(INITIAL_TRANSACTIONS.map((t) => t.id));
     return transactions.filter((t) => t.type === 'SPEND' && !initialIds.has(t.id));
@@ -43,7 +42,6 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
     [sessionNewSpends]
   );
 
-  // KPI calculations
   const totalVisits = useMemo(
     () => MONTHLY_STATS_BASE.reduce((sum, m) => sum + m.visits, 0) + sessionNewPassesCount * 2,
     [sessionNewPassesCount]
@@ -57,6 +55,18 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
     [sessionNewSpends.length, sessionNewPassesCount]
   );
 
+  const SHOP_CHART_LABELS: Record<string, string> = {
+    'shop-wachon-03': '와촌 산채비빔밥',
+    'shop-namsan-02': '반곡지 찻집 연못',
+    'shop-jain-01': '자인 대추방앗간',
+    'shop-hayang-04': '하양 로컬푸드',
+    'shop-apryang-05': '압량 막걸리양조장',
+    'exp-jain-01': '자인단오 공예체험',
+    'exp-namsan-03': '반곡지 필름출사',
+    'exp-wachon-02': '갓바위 숲길트레킹',
+    'exp-apryang-04': '삼성현 다도·서예',
+  };
+
   const shopSpendData = useMemo(() => {
     const partners = PLACES_DATA.filter((p) => p.voucherEligible);
     return partners
@@ -65,13 +75,11 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
         const extraTxs = sessionNewSpends.filter((t) => t.placeId === partner.id);
         const extraAmount = extraTxs.reduce((s, t) => s + t.amount, 0);
         const totalAmount = base.amount + extraAmount;
+        const cleanName = partner.name.replace('[샘플] ', '');
         return {
           id: partner.id,
-          name: partner.name.replace('[샘플] ', ''),
-          shortName:
-            partner.name.replace('[샘플] ', '').length > 10
-              ? partner.name.replace('[샘플] ', '').slice(0, 10) + '…'
-              : partner.name.replace('[샘플] ', ''),
+          name: cleanName,
+          shortName: SHOP_CHART_LABELS[partner.id] ?? cleanName,
           region: partner.region,
           category: partner.category === 'shop' ? '로컬상점' : '지역체험',
           spendKRW: totalAmount,
@@ -109,230 +117,257 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
   }, [sessionNewPassesCount, sessionNewSpends.length, sessionSpendTotal]);
 
   return (
-    <section aria-label="경산 머뭄패스 지자체 운영 통계 대시보드">
-      <div className="screen-intro">
+    <section aria-label="지자체 운영 통계 및 지역소비 원장">
+      <div className="doc-header">
         <div>
-          <h1>지자체 운영 · 지역경제 파급효과 대시보드</h1>
+          <div className="doc-kicker">03 / MUNICIPAL ANALYTICS &amp; SETTLEMENT LEDGER</div>
+          <h1>지자체 운영 통계 · 가맹점 소비 원장</h1>
           <p>
-            경산시 읍·면 빈집 공유숙박 가동률과 머뭄패스 바우처 소비 흐름을 실시간 모니터링합니다. (공모전 시연용 샘플 데이터 기반 + 실시간 데모 반영)
+            집계 기간: 2026.07.01 ~ 2026.12.14 (최근 6개월 시연 샘플 기준). 2번 화면에서 실행한 신규 패스 발급 및 QR 바우처 결제가 아래 지표와 차트에 즉시 합산됩니다.
           </p>
         </div>
-        <span className="badge badge-lodging">
-          실시간 시연 반영: 신규 패스 +{sessionNewPassesCount}건 · 추가 결제 +{sessionNewSpends.length}건
-        </span>
-      </div>
-
-      {/* KPI Cards */}
-      <div className="kpi-grid">
-        <div className="card kpi-card">
-          <div className="kpi-top">
-            <span>누적 체류 방문객 (최근 6개월)</span>
-            <Users size={18} color="var(--brand-primary)" />
+        <div className="doc-meta-right num">
+          <div>
+            실시간 시연 반영: 신규 패스 <strong>+{sessionNewPassesCount}건</strong> · 추가 결제{' '}
+            <strong>+{sessionNewSpends.length}건</strong>
           </div>
-          <div className="kpi-value">{totalVisits.toLocaleString()}명</div>
-          <div className="kpi-delta">전년 동기간 대비 +34.2% (샘플 추정)</div>
-        </div>
-
-        <div className="card kpi-card">
-          <div className="kpi-top">
-            <span>머뭄패스 누적 사용 건수</span>
-            <TicketCheck size={18} color="var(--brand-blue)" />
-          </div>
-          <div className="kpi-value">{totalPassesUsed.toLocaleString()}건</div>
-          <div className="kpi-delta">발급 대비 바우처 실사용률 87.4%</div>
-        </div>
-
-        <div className="card kpi-card">
-          <div className="kpi-top">
-            <span>가맹점 바우처 총 소비액</span>
-            <Coins size={18} color="var(--brand-accent)" />
-          </div>
-          <div className="kpi-value">
-            {(totalVoucherSpendKRW / 10000).toLocaleString(undefined, { maximumFractionDigits: 1 })}만원
-          </div>
-          <div className="kpi-delta">
-            실시간 추가 결제 +{sessionSpendTotal.toLocaleString()}원 반영
-          </div>
-        </div>
-
-        <div className="card kpi-card">
-          <div className="kpi-top">
-            <span>빈집 공유숙박 평균 가동률</span>
-            <BedDouble size={18} color="var(--brand-gold)" />
-          </div>
-          <div className="kpi-value">{avgOccupancy}%</div>
-          <div className="kpi-delta">주말 평균 92% · 평일 워케이션 64%</div>
+          <div>출처: 공모전 시연용 샘플 데이터 (경산시 5개 읍·면 기준)</div>
         </div>
       </div>
 
-      {/* Charts Grid */}
-      <div className="charts-grid">
-        <div className="card chart-card">
-          <h2 className="panel-title">
-            <TrendingUp size={18} color="var(--brand-primary)" />
-            월별 체류 방문객 및 머뭄패스 사용 추이
-          </h2>
-          <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-            단위: 방문객(명), 패스 사용(건) · 10월 단풍·축제 시즌 피크 반영 (샘플)
-          </p>
-          <div className="chart-wrap">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={monthlySeries} margin={{ top: 10, right: 16, left: -10, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="visitFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#1d5642" stopOpacity={0.28} />
-                    <stop offset="95%" stopColor="#1d5642" stopOpacity={0.02} />
-                  </linearGradient>
-                  <linearGradient id="passFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#c55730" stopOpacity={0.28} />
-                    <stop offset="95%" stopColor="#c55730" stopOpacity={0.02} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e4ddd0" />
-                <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#4a5952' }} />
-                <YAxis tick={{ fontSize: 12, fill: '#4a5952' }} />
-                <Tooltip />
-                <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Area
-                  type="monotone"
-                  dataKey="visits"
-                  name="체류 방문객(명)"
-                  stroke="#1d5642"
-                  strokeWidth={2.5}
-                  fill="url(#visitFill)"
-                />
-                <Area
-                  type="monotone"
-                  dataKey="passesUsed"
-                  name="패스 사용(건)"
-                  stroke="#c55730"
-                  strokeWidth={2.5}
-                  fill="url(#passFill)"
-                />
-              </AreaChart>
-            </ResponsiveContainer>
+      {/* 1. Executive Metrics Summary Ledger (NO STAT CARDS) */}
+      <div className="panel admin-section">
+        <div className="panel-header">
+          <h2 className="panel-title">1. 핵심 운영 지표 요약표</h2>
+          <span className="panel-caption">집계 기간: 2026.07 ~ 2026.12 · 단위: 명 / 건 / 원 / %</span>
+        </div>
+        <div className="data-table-wrap">
+          <table className="data-table responsive-ledger">
+            <thead>
+              <tr>
+                <th>지표 항목</th>
+                <th>집계 기간</th>
+                <th className="col-num">누적 실적</th>
+                <th>단위</th>
+                <th>세부 산출 기준 및 실시간 시연 반영</th>
+                <th>데이터 구분</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-label="지표 항목" style={{ fontWeight: 700 }}>누적 체류 방문객</td>
+                <td data-label="집계 기간" className="num">2026.07–2026.12</td>
+                <td data-label="누적 실적" className="col-num num kpi-figure">{totalVisits.toLocaleString()}</td>
+                <td data-label="단위">명</td>
+                <td data-label="세부 기준" className="num">
+                  신규 패스 1건당 평균 2인 (세션 +{sessionNewPassesCount * 2}명)
+                </td>
+                <td data-label="구분">
+                  <span className="tag tag-sample">샘플 + 실시간</span>
+                </td>
+              </tr>
+              <tr>
+                <td data-label="지표 항목" style={{ fontWeight: 700 }}>머뭄패스 누적 사용</td>
+                <td data-label="집계 기간" className="num">2026.07–2026.12</td>
+                <td data-label="누적 실적" className="col-num num kpi-figure">{totalPassesUsed.toLocaleString()}</td>
+                <td data-label="단위">건</td>
+                <td data-label="세부 기준" className="num">
+                  발급 대비 실사용률 87.4% (세션 추가 +{sessionNewSpends.length}건)
+                </td>
+                <td data-label="구분">
+                  <span className="tag tag-sample">샘플 + 실시간</span>
+                </td>
+              </tr>
+              <tr>
+                <td data-label="지표 항목" style={{ fontWeight: 700 }}>가맹점 바우처 총 소비액</td>
+                <td data-label="집계 기간" className="num">2026.07–2026.12</td>
+                <td data-label="누적 실적" className="col-num num kpi-figure" style={{ color: 'var(--brand-accent)' }}>
+                  {totalVoucherSpendKRW.toLocaleString()}
+                </td>
+                <td data-label="단위">원</td>
+                <td data-label="세부 기준" className="num">
+                  가맹점 5 + 체험장 4 합산 (세션 +{sessionSpendTotal.toLocaleString()}원)
+                </td>
+                <td data-label="구분">
+                  <span className="tag tag-sample">샘플 + 실시간</span>
+                </td>
+              </tr>
+              <tr>
+                <td data-label="지표 항목" style={{ fontWeight: 700 }}>빈집 공유숙박 평균 가동률</td>
+                <td data-label="집계 기간" className="num">2026.07–2026.12</td>
+                <td data-label="누적 실적" className="col-num num kpi-figure" style={{ color: 'var(--brand-primary)' }}>
+                  {avgOccupancy}
+                </td>
+                <td data-label="단위">%</td>
+                <td data-label="세부 기준">5개 읍·면 샘플 숙소 평균 (주말 92% / 평일 64%)</td>
+                <td data-label="구분">
+                  <span className="tag tag-sample">샘플 추정</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* 2. Flat Annotated Charts (Zero Gradients) */}
+      <div className="charts-split">
+        <div className="panel">
+          <div className="panel-header">
+            <h2 className="panel-title">2. 월별 체류 방문객 및 패스 사용 추이</h2>
+            <span className="panel-caption">단위: 명 / 건 · 2026.07–12 [샘플]</span>
+          </div>
+          <div className="panel-body">
+            <div className="chart-wrap">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={monthlySeries} margin={{ top: 10, right: 16, left: -12, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="2 2" stroke="#d4cfc4" />
+                  <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#343d38' }} />
+                  <YAxis tick={{ fontSize: 11, fill: '#343d38' }} />
+                  <Tooltip />
+                  <Legend wrapperStyle={{ fontSize: 12 }} />
+                  <Line
+                    type="linear"
+                    dataKey="visits"
+                    name="체류 방문객 (명)"
+                    stroke="#184c3b"
+                    strokeWidth={2.5}
+                    dot={{ r: 3, fill: '#184c3b' }}
+                  />
+                  <Line
+                    type="linear"
+                    dataKey="passesUsed"
+                    name="패스 사용 (건)"
+                    stroke="#a93f22"
+                    strokeWidth={2.5}
+                    dot={{ r: 3, fill: '#a93f22' }}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
           </div>
         </div>
 
-        <div className="card chart-card">
-          <h2 className="panel-title">
-            <Store size={18} color="var(--brand-accent)" />
-            가맹점·체험장별 바우처 소비액 (만원)
-          </h2>
-          <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-            머뭄패스 QR 결제 시연 시 해당 가맹점 막대가 즉시 증가합니다.
-          </p>
-          <div className="chart-wrap">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={shopSpendData.slice(0, 6)}
-                layout="vertical"
-                margin={{ top: 8, right: 20, left: 20, bottom: 0 }}
-              >
-                <CartesianGrid strokeDasharray="3 3" stroke="#e4ddd0" horizontal={false} />
-                <XAxis type="number" tick={{ fontSize: 12, fill: '#4a5952' }} unit="만" />
-                <YAxis
-                  type="category"
-                  dataKey="shortName"
-                  width={142}
-                  tick={{ fontSize: 11, fill: '#1a2420' }}
-                />
-                <Tooltip
-                  formatter={(value: unknown) => [`${Number(value).toLocaleString()}만원`, '바우처 소비']}
-                />
-                <Bar dataKey="spendManwon" name="바우처 소비(만원)" fill="#c55730" radius={[0, 6, 6, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+        <div className="panel">
+          <div className="panel-header">
+            <h2 className="panel-title">3. 가맹점·체험장별 바우처 소비 집계 (상위 6개소)</h2>
+            <span className="panel-caption">단위: 만원 · 결제 시연 즉시 반영 [샘플]</span>
+          </div>
+          <div className="panel-body">
+            <div className="chart-wrap">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={shopSpendData.slice(0, 6)}
+                  layout="vertical"
+                  margin={{ top: 6, right: 20, left: 10, bottom: 0 }}
+                >
+                  <CartesianGrid strokeDasharray="2 2" stroke="#d4cfc4" horizontal={false} />
+                  <XAxis type="number" tick={{ fontSize: 11, fill: '#343d38' }} unit="만" />
+                  <YAxis
+                    type="category"
+                    dataKey="shortName"
+                    width={118}
+                    tick={{ fontSize: 11, fill: '#111613' }}
+                  />
+                  <Tooltip
+                    formatter={(value: unknown) => [
+                      `${Number(value).toLocaleString()}만원`,
+                      '바우처 소비액',
+                    ]}
+                  />
+                  <Bar dataKey="spendManwon" name="바우처 소비 (만원)" fill="#a93f22" radius={0} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Tables: Lodging Occupancy & Live Pass Logs */}
-      <div className="charts-grid">
-        <div className="card panel-box">
-          <h2 className="panel-title">읍·면별 빈집 공유숙박 가동률 현황 (샘플)</h2>
-          <div className="data-table-wrap">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>읍·면</th>
-                  <th>빈집 숙소명</th>
-                  <th>연계 대표명소</th>
-                  <th>가동률</th>
-                </tr>
-              </thead>
-              <tbody>
-                {lodgings.map((lodging) => {
-                  const occ = lodging.occupancyRate ?? 70;
-                  return (
-                    <tr key={lodging.id}>
-                      <td>
-                        <span className="badge badge-lodging">{lodging.region}</span>
-                      </td>
-                      <td style={{ fontWeight: 700 }}>{lodging.name.replace('[샘플] ', '')}</td>
-                      <td style={{ color: 'var(--text-secondary)', fontSize: '0.8rem' }}>
-                        {lodging.linkedLandmark}
-                      </td>
-                      <td style={{ whiteSpace: 'nowrap' }}>
-                        <div className="progress-track">
-                          <div className="progress-fill" style={{ width: `${occ}%` }} />
-                        </div>
+      {/* 3. Regional Occupancy Ledger */}
+      <div className="panel admin-section">
+        <div className="panel-header">
+          <h2 className="panel-title">4. 경산 읍·면별 빈집 공유숙박 가동률 명세표</h2>
+          <span className="panel-caption">대상: 경산시 5개 읍·면 시연 샘플 숙소 · 단위: %</span>
+        </div>
+        <div className="data-table-wrap">
+          <table className="data-table responsive-ledger">
+            <thead>
+              <tr>
+                <th>읍·면</th>
+                <th>빈집 공유숙박 시설명 [샘플]</th>
+                <th>연계 대표 명소</th>
+                <th>1박 요금</th>
+                <th className="col-num">가동률 (%)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {lodgings.map((lodging) => {
+                const occ = lodging.occupancyRate ?? 70;
+                return (
+                  <tr key={lodging.id}>
+                    <td data-label="읍·면">
+                      <span className="tag tag-lodging">{lodging.region}</span>
+                    </td>
+                    <td data-label="숙소명" style={{ fontWeight: 700 }}>{lodging.name}</td>
+                    <td data-label="연계 명소" style={{ color: 'var(--ink-secondary)' }}>{lodging.linkedLandmark}</td>
+                    <td data-label="1박 요금" className="num">{lodging.priceRange}</td>
+                    <td data-label="가동률" className="col-num num">
+                      <span>
+                        <span className="bar-meter" aria-hidden="true">
+                          <span className="bar-meter-fill" style={{ width: `${occ}%`, display: 'block' }} />
+                        </span>
                         <strong>{occ}%</strong>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div className="card panel-box">
-          <h2 className="panel-title">실시간 머뭄패스 발급 · QR 결제 로그</h2>
-          <div className="data-table-wrap">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>패스 코드</th>
-                  <th>장소 / 내역</th>
-                  <th>구분</th>
-                  <th>금액</th>
-                </tr>
-              </thead>
-              <tbody>
-                {transactions.slice(0, 7).map((tx) => (
-                  <tr key={tx.id}>
-                    <td style={{ fontFamily: 'monospace', fontSize: '0.76rem', whiteSpace: 'nowrap' }}>
-                      {tx.passCode}
-                    </td>
-                    <td>
-                      <div style={{ fontWeight: 600 }}>{tx.placeName}</div>
-                      <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
-                        {tx.region} · {tx.timestamp}
-                      </div>
-                    </td>
-                    <td>
-                      <span
-                        className={`badge ${tx.type === 'SPEND' ? 'badge-shop' : 'badge-lodging'}`}
-                      >
-                        {tx.type === 'SPEND' ? 'QR 사용' : '패스 발급'}
                       </span>
                     </td>
-                    <td
-                      style={{
-                        fontWeight: 700,
-                        whiteSpace: 'nowrap',
-                        color: tx.type === 'SPEND' ? 'var(--brand-accent)' : 'var(--brand-primary)',
-                      }}
-                    >
-                      {tx.type === 'SPEND' ? '-' : '+'}
-                      {tx.amount.toLocaleString()}원
-                    </td>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* 4. Live Pass Issuance & QR Settlement Log */}
+      <div className="panel">
+        <div className="panel-header">
+          <h2 className="panel-title">5. 실시간 머뭄패스 발급 · QR 결제 원장</h2>
+          <span className="panel-caption num">최근 {Math.min(transactions.length, 10)}건 · 단위: 원</span>
+        </div>
+        <div className="data-table-wrap">
+          <table className="data-table responsive-ledger">
+            <thead>
+              <tr>
+                <th>패스 번호</th>
+                <th>발생 일시</th>
+                <th>권역</th>
+                <th>가맹점 / 내역</th>
+                <th>구분</th>
+                <th className="col-num">금액 (원)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {transactions.slice(0, 10).map((tx) => (
+                <tr key={tx.id}>
+                  <td data-label="패스 번호" style={{ fontFamily: 'var(--font-mono)', fontSize: '0.78rem', whiteSpace: 'nowrap' }}>
+                    {tx.passCode}
+                  </td>
+                  <td data-label="발생 일시" className="num" style={{ whiteSpace: 'nowrap', color: 'var(--ink-muted)', fontSize: '0.8rem' }}>
+                    {tx.timestamp}
+                  </td>
+                  <td data-label="권역" style={{ whiteSpace: 'nowrap' }}>{tx.region}</td>
+                  <td data-label="가맹점 / 내역" style={{ fontWeight: 600 }}>{tx.placeName}</td>
+                  <td data-label="구분">
+                    <span className={`tag ${tx.type === 'SPEND' ? 'tag-shop' : 'tag-lodging'}`}>
+                      {tx.type === 'SPEND' ? 'QR 사용' : '패스 발급'}
+                    </span>
+                  </td>
+                  <td data-label="금액 (원)" className={`col-num num ${tx.type === 'SPEND' ? 'tx-spend' : 'tx-issue'}`}>
+                    {tx.type === 'SPEND' ? '-' : '+'}
+                    {tx.amount.toLocaleString()}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
