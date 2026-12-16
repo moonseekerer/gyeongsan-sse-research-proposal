@@ -130,6 +130,7 @@ export function App() {
     const pass = passes.find((p) => p.id === passId);
     if (!pass || pass.stamps.includes(landmarkName)) return;
 
+    const landmark = PLACES_DATA.find((p) => p.name === landmarkName);
     const bonus = 2000;
     const timestamp = formatNow();
     setPasses((prev) =>
@@ -143,13 +144,13 @@ export function App() {
     const newTx: PassTransaction = {
       id: `tx-${Date.now()}`,
       passCode: pass.code,
-      placeId: `stamp-${Date.now()}`,
+      placeId: landmark?.id ?? `stamp-${Date.now()}`,
       placeName: `${landmarkName} 스탬프 보너스`,
       category: 'landmark',
-      region: pass.region,
+      region: landmark?.region ?? pass.region,
       amount: bonus,
       timestamp,
-      type: 'ISSUE',
+      type: 'STAMP',
     };
 
     setTransactions((prev) => [newTx, ...prev]);

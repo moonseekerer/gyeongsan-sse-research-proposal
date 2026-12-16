@@ -253,13 +253,15 @@ export const PassQrScreen: React.FC<PassQrScreenProps> = ({
                     <label htmlFor="spend-amount">결제 금액 (원)</label>
                     <input
                       id="spend-amount"
-                      type="number"
+                      type="text"
+                      inputMode="numeric"
                       className="num"
-                      min={1000}
-                      step={500}
-                      max={activePass.balance}
-                      value={spendAmount}
-                      onChange={(e) => setSpendAmount(Number(e.target.value))}
+                      value={spendAmount === 0 ? '' : String(spendAmount)}
+                      placeholder="예: 10000"
+                      onChange={(e) => {
+                        const digits = e.target.value.replace(/[^0-9]/g, '');
+                        setSpendAmount(digits ? Number(digits) : 0);
+                      }}
                     />
                   </div>
                 </div>
@@ -389,8 +391,20 @@ export const PassQrScreen: React.FC<PassQrScreenProps> = ({
                       <td data-label="가맹점 / 내역" style={{ fontWeight: 600 }}>{tx.placeName}</td>
                       <td data-label="권역" style={{ whiteSpace: 'nowrap' }}>{tx.region}</td>
                       <td data-label="구분">
-                        <span className={`tag ${tx.type === 'SPEND' ? 'tag-shop' : 'tag-lodging'}`}>
-                          {tx.type === 'SPEND' ? 'QR 차감' : '지급/적립'}
+                        <span
+                          className={`tag ${
+                            tx.type === 'SPEND'
+                              ? 'tag-shop'
+                              : tx.type === 'STAMP'
+                                ? 'tag-landmark'
+                                : 'tag-lodging'
+                          }`}
+                        >
+                          {tx.type === 'SPEND'
+                            ? 'QR 차감'
+                            : tx.type === 'STAMP'
+                              ? '스탬프 적립'
+                              : '패스 발급'}
                         </span>
                       </td>
                       <td data-label="금액 (원)" className={`col-num num ${tx.type === 'SPEND' ? 'tx-spend' : 'tx-issue'}`}>

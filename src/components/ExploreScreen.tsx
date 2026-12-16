@@ -99,6 +99,9 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
     markersLayerRef.current = L.layerGroup().addTo(map);
     mapInstanceRef.current = map;
 
+    const allBounds = L.latLngBounds(PLACES_DATA.map((p) => [p.lat, p.lng] as [number, number]));
+    map.fitBounds(allBounds, { padding: [36, 36] });
+
     return () => {
       map.remove();
       mapInstanceRef.current = null;
@@ -145,7 +148,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
   const handleSelectPlace = (place: PlaceItem) => {
     setSelectedPlaceId(place.id);
     if (mapInstanceRef.current) {
-      mapInstanceRef.current.flyTo([place.lat, place.lng], 13, { duration: 0.5 });
+      mapInstanceRef.current.flyTo([place.lat, place.lng], 14, { duration: 0.5 });
     }
   };
 
@@ -168,7 +171,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
           <h1>경산시 빈집 공유숙박 · 로컬 가맹점 · 체험 거점 대장</h1>
           <p>
             대상 권역: 자인면·와촌면·남산면·하양읍·압량읍 (빈집숙박 5 · 로컬상점 5 · 지역체험 4 · 실제 명소 4).
-            숙박 1박당 30,000원, 2박 50,000원, 3박 70,000원의 바우처가 연계 가맹점에서 사용됩니다.
+            숙박 일수에 따라 1박 30,000원 · 2박 50,000원 · 3박 70,000원의 바우처가 연계 가맹점에서 사용됩니다.
           </p>
         </div>
         <div className="doc-meta-right num">

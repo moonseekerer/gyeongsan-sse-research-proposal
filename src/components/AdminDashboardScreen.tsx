@@ -50,9 +50,8 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
   const totalPassesUsed = useMemo(
     () =>
       MONTHLY_STATS_BASE.reduce((sum, m) => sum + m.passesUsed, 0) +
-      sessionNewSpends.length +
-      sessionNewPassesCount,
-    [sessionNewSpends.length, sessionNewPassesCount]
+      sessionNewSpends.length,
+    [sessionNewSpends.length]
   );
 
   const SHOP_CHART_LABELS: Record<string, string> = {
@@ -83,7 +82,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
           region: partner.region,
           category: partner.category === 'shop' ? '로컬상점' : '지역체험',
           spendKRW: totalAmount,
-          spendManwon: Math.round(totalAmount / 10000),
+          spendManwon: Number((totalAmount / 10000).toFixed(1)),
           transactions: base.count + extraTxs.length,
         };
       })
@@ -95,12 +94,23 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
     [shopSpendData]
   );
 
-  const lodgings = useMemo(() => PLACES_DATA.filter((p) => p.category === 'lodging'), []);
+  const lodgingsWithLiveOccupancy = useMemo(() => {
+    const initialIds = new Set(INITIAL_PASSES.map((p) => p.id));
+    const newPasses = passes.filter((p) => !initialIds.has(p.id));
+    return PLACES_DATA.filter((p) => p.category === 'lodging').map((lodging) => {
+      const addedCount = newPasses.filter((p) => p.stayPlaceId === lodging.id).length;
+      const baseOcc = lodging.occupancyRate ?? 70;
+      return {
+        ...lodging,
+        liveOccupancyRate: Math.min(98, baseOcc + addedCount * 2),
+      };
+    });
+  }, [passes]);
 
   const avgOccupancy = useMemo(() => {
-    const sum = lodgings.reduce((acc, l) => acc + (l.occupancyRate ?? 70), 0);
-    return Math.min(98, Math.round(sum / lodgings.length + sessionNewPassesCount * 0.5));
-  }, [lodgings, sessionNewPassesCount]);
+    const sum = lodgingsWithLiveOccupancy.reduce((acc, l) => acc + l.liveOccupancyRate, 0);
+    return Number((sum / lodgingsWithLiveOccupancy.length).toFixed(1));
+  }, [lodgingsWithLiveOccupancy]);
 
   const monthlySeries = useMemo(() => {
     return MONTHLY_STATS_BASE.map((item, idx) => {
@@ -123,7 +133,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
           <div className="doc-kicker">03 / MUNICIPAL ANALYTICS &amp; SETTLEMENT LEDGER</div>
           <h1>지자체 운영 통계 · 가맹점 소비 원장</h1>
           <p>
-            집계 기간: 2026.07.01 ~ 2026.12.14 (최근 6개월 시연 샘플 기준). 2번 화면에서 실행한 신규 패스 발급 및 QR 바우처 결제가 아래 지표와 차트에 즉시 합산됩니다.
+            집계 기간: 2026.07.01 ~ 2026.12.16 (최근 6개월 시연 샘플 기준). 2번 화면에서 실행한 신규 패스 발급 및 QR 바우처 결제가 아래 지표와 차트에 즉시 합산됩니다.
           </p>
         </div>
         <div className="doc-meta-right num">
@@ -199,9 +209,9 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
                   {avgOccupancy}
                 </td>
                 <td data-label="단위">%</td>
-                <td data-label="세부 기준">5개 읍·면 샘플 숙소 평균 (주말 92% / 평일 64%)</td>
+                <td data-label="세부 기준">5개 읍·면 샘플 숙소 실시간 평균 (명세표 연동)</td>
                 <td data-label="구분">
-                  <span className="tag tag-sample">샘플 추정</span>
+                  <span className="tag tag-sample">샘플 + 실시간</span>
                 </td>
               </tr>
             </tbody>
@@ -232,6 +242,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
                     stroke="#184c3b"
                     strokeWidth={2.5}
                     dot={{ r: 3, fill: '#184c3b' }}
+                    isAnimationActive={false}
                   />
                   <Line
                     type="linear"
@@ -240,6 +251,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
                     stroke="#a93f22"
                     strokeWidth={2.5}
                     dot={{ r: 3, fill: '#a93f22' }}
+                    isAnimationActive={false}
                   />
                 </LineChart>
               </ResponsiveContainer>
@@ -274,7 +286,13 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
                       '바우처 소비액',
                     ]}
                   />
-                  <Bar dataKey="spendManwon" name="바우처 소비 (만원)" fill="#a93f22" radius={0} />
+                  <Bar
+                    dataKey="spendManwon"
+                    name="바우처 소비 (만원)"
+                    fill="#a93f22"
+                    radius={0}
+                    isAnimationActive={false}
+                  />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -300,8 +318,8 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
               </tr>
             </thead>
             <tbody>
-              {lodgings.map((lodging) => {
-                const occ = lodging.occupancyRate ?? 70;
+              {lodgingsWithLiveOccupancy.map((lodging) => {
+                const occ = lodging.liveOccupancyRate;
                 return (
                   <tr key={lodging.id}>
                     <td data-label="읍·면">
@@ -356,8 +374,20 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
                   <td data-label="권역" style={{ whiteSpace: 'nowrap' }}>{tx.region}</td>
                   <td data-label="가맹점 / 내역" style={{ fontWeight: 600 }}>{tx.placeName}</td>
                   <td data-label="구분">
-                    <span className={`tag ${tx.type === 'SPEND' ? 'tag-shop' : 'tag-lodging'}`}>
-                      {tx.type === 'SPEND' ? 'QR 사용' : '패스 발급'}
+                    <span
+                      className={`tag ${
+                        tx.type === 'SPEND'
+                          ? 'tag-shop'
+                          : tx.type === 'STAMP'
+                            ? 'tag-landmark'
+                            : 'tag-lodging'
+                      }`}
+                    >
+                      {tx.type === 'SPEND'
+                        ? 'QR 사용'
+                        : tx.type === 'STAMP'
+                          ? '스탬프 적립'
+                          : '패스 발급'}
                     </span>
                   </td>
                   <td data-label="금액 (원)" className={`col-num num ${tx.type === 'SPEND' ? 'tx-spend' : 'tx-issue'}`}>

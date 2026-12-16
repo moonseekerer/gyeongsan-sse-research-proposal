@@ -49,7 +49,7 @@ export interface PassTransaction {
   region: RegionName;
   amount: number;
   timestamp: string;
-  type: 'ISSUE' | 'SPEND';
+  type: 'ISSUE' | 'SPEND' | 'STAMP';
 }
 
 export interface MonthlyMetric {
@@ -465,7 +465,7 @@ export const INITIAL_PASSES: StayPass[] = [
     checkOut: '2026-12-16',
     nights: 2,
     initialBalance: 50000,
-    balance: 32000,
+    balance: 36000,
     status: 'ACTIVE',
     issuedAt: '2026-12-14 10:15',
     stamps: ['반곡지 (왕버들 저수지)', '삼성현 역사문화공원'],
@@ -481,7 +481,7 @@ export const INITIAL_PASSES: StayPass[] = [
     checkOut: '2026-12-15',
     nights: 1,
     initialBalance: 30000,
-    balance: 18500,
+    balance: 20500,
     status: 'ACTIVE',
     issuedAt: '2026-12-14 11:40',
     stamps: ['자인단오제 전수교육관 · 계정숲'],
@@ -490,25 +490,14 @@ export const INITIAL_PASSES: StayPass[] = [
 
 export const INITIAL_TRANSACTIONS: PassTransaction[] = [
   {
-    id: 'tx-101',
-    passCode: 'GS-STAY-2026-0418',
-    placeId: 'stay-namsan-03',
-    placeName: '[샘플] 남산 반곡지 버들마루 (2박 발급)',
-    category: 'lodging',
-    region: '남산면',
-    amount: 50000,
-    timestamp: '2026-12-14 10:15',
-    type: 'ISSUE',
-  },
-  {
-    id: 'tx-102',
-    passCode: 'GS-STAY-2026-0418',
-    placeId: 'shop-namsan-02',
-    placeName: '[샘플] 반곡지 앞 찻집 연못',
-    category: 'shop',
-    region: '남산면',
-    amount: 12000,
-    timestamp: '2026-12-14 11:20',
+    id: 'tx-105',
+    passCode: 'GS-STAY-2026-0419',
+    placeId: 'exp-jain-01',
+    placeName: '[샘플] 자인단오제 여원화관 공예 체험',
+    category: 'experience',
+    region: '자인면',
+    amount: 11500,
+    timestamp: '2026-12-14 13:45',
     type: 'SPEND',
   },
   {
@@ -523,6 +512,28 @@ export const INITIAL_TRANSACTIONS: PassTransaction[] = [
     type: 'SPEND',
   },
   {
+    id: 'tx-104s',
+    passCode: 'GS-STAY-2026-0419',
+    placeId: 'landmark-jaindano',
+    placeName: '자인단오제 전수교육관 · 계정숲 스탬프 보너스',
+    category: 'landmark',
+    region: '자인면',
+    amount: 2000,
+    timestamp: '2026-12-14 12:30',
+    type: 'STAMP',
+  },
+  {
+    id: 'tx-102s',
+    passCode: 'GS-STAY-2026-0418',
+    placeId: 'landmark-samseonghyeon',
+    placeName: '삼성현 역사문화공원 스탬프 보너스',
+    category: 'landmark',
+    region: '남산면',
+    amount: 2000,
+    timestamp: '2026-12-14 12:10',
+    type: 'STAMP',
+  },
+  {
     id: 'tx-104',
     passCode: 'GS-STAY-2026-0419',
     placeId: 'stay-jain-01',
@@ -534,15 +545,37 @@ export const INITIAL_TRANSACTIONS: PassTransaction[] = [
     type: 'ISSUE',
   },
   {
-    id: 'tx-105',
-    passCode: 'GS-STAY-2026-0419',
-    placeId: 'exp-jain-01',
-    placeName: '[샘플] 자인단오제 여원화관 공예 체험',
-    category: 'experience',
-    region: '자인면',
-    amount: 11500,
-    timestamp: '2026-12-14 13:45',
+    id: 'tx-102',
+    passCode: 'GS-STAY-2026-0418',
+    placeId: 'shop-namsan-02',
+    placeName: '[샘플] 반곡지 앞 찻집 연못',
+    category: 'shop',
+    region: '남산면',
+    amount: 12000,
+    timestamp: '2026-12-14 11:20',
     type: 'SPEND',
+  },
+  {
+    id: 'tx-101s',
+    passCode: 'GS-STAY-2026-0418',
+    placeId: 'landmark-bangokji',
+    placeName: '반곡지 (왕버들 저수지) 스탬프 보너스',
+    category: 'landmark',
+    region: '남산면',
+    amount: 2000,
+    timestamp: '2026-12-14 10:45',
+    type: 'STAMP',
+  },
+  {
+    id: 'tx-101',
+    passCode: 'GS-STAY-2026-0418',
+    placeId: 'stay-namsan-03',
+    placeName: '[샘플] 남산 반곡지 버들마루 (2박 발급)',
+    category: 'lodging',
+    region: '남산면',
+    amount: 50000,
+    timestamp: '2026-12-14 10:15',
+    type: 'ISSUE',
   },
 ];
 
