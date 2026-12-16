@@ -45,7 +45,7 @@ export const PassQrScreen: React.FC<PassQrScreenProps> = ({
   );
   const [spendAmount, setSpendAmount] = useState<number>(10000);
 
-  const [holderName, setHolderName] = useState<string>('박하양 (신규 시연객)');
+  const [holderName, setHolderName] = useState<string>('박하양');
   const [selectedLodgingId, setSelectedLodgingId] = useState<string>(
     preselectedLodgingId && lodgings.some((l) => l.id === preselectedLodgingId)
       ? preselectedLodgingId
@@ -103,16 +103,14 @@ export const PassQrScreen: React.FC<PassQrScreenProps> = ({
     <section aria-label="경산 머뭄패스 QR 전자증표 및 바우처 정산">
       <div className="doc-header">
         <div>
-          <div className="doc-kicker">02 / MUNICIPAL PASS &amp; VOUCHER SETTLEMENT</div>
-          <h1>경산 머뭄패스 전자증표 · QR 바우처 정산</h1>
+          <h1>경산 머뭄패스 · QR 바우처 정산</h1>
           <p>
-            발급 기준: 1박 30,000원 · 2박 50,000원 · 3박 70,000원 (경산 4대 명소 스탬프 인증 시 개소당 +2,000원 가산).
-            QR 결제 또는 신규 발급 실행 시 운영 통계 원장에 즉시 반영됩니다.
+            1박 30,000원 · 2박 50,000원 · 3박 70,000원 지급 (4대 명소 스탬프 인증 시 개소당 +2,000원).
           </p>
         </div>
         <div className="doc-meta-right num">
-          <div>보유 시연 패스: <strong>{passes.length}건</strong></div>
-          <div>선택 패스 번호: <strong>{activePass.code}</strong></div>
+          <div>보유 패스 <strong>{passes.length}건</strong></div>
+          <div>선택 패스 <strong>{activePass.code}</strong></div>
         </div>
       </div>
 
@@ -138,8 +136,10 @@ export const PassQrScreen: React.FC<PassQrScreenProps> = ({
         <article className="municipal-pass" aria-label="경산 머뭄패스 전자증표">
           <div className="pass-band">
             <div className="pass-band-top">
-              <span>GYEONGSAN STAY-LINK PASS</span>
-              <span className="pass-status-box">유효 / DEMO</span>
+              <span>경산 머뭄패스</span>
+              <span className="pass-status-box">
+                {activePass.status === 'ACTIVE' ? '유효' : '만료'}
+              </span>
             </div>
             <div className="pass-holder">{activePass.holderName}</div>
             <div className="pass-stay-line">
@@ -169,9 +169,6 @@ export const PassQrScreen: React.FC<PassQrScreenProps> = ({
               />
             </div>
             <div className="pass-serial">{activePass.code}</div>
-            <p className="pass-qr-note">
-              가맹점 단말기 스캔 시 위 QR 페이로드의 패스 번호와 잔액을 검증 후 차감합니다.
-            </p>
           </div>
 
           <table className="spec-table">
@@ -188,7 +185,7 @@ export const PassQrScreen: React.FC<PassQrScreenProps> = ({
               </tr>
               <tr>
                 <th>사용 가능처</th>
-                <td>경산시 자인·와촌·남산·하양·압량 가맹점 9개소 (샘플)</td>
+                <td>경산시 5개 읍·면 제휴 가맹점 9개소</td>
               </tr>
             </tbody>
           </table>
@@ -226,7 +223,7 @@ export const PassQrScreen: React.FC<PassQrScreenProps> = ({
           {/* 1. QR Voucher Payment Simulator */}
           <div className="panel">
             <div className="panel-header">
-              <h2 className="panel-title">1. 가맹점 QR 바우처 결제 시연</h2>
+              <h2 className="panel-title">가맹점 QR 바우처 결제</h2>
               <span className="panel-caption num">
                 결제 가능 잔액: {activePass.balance.toLocaleString()}원
               </span>
@@ -235,7 +232,7 @@ export const PassQrScreen: React.FC<PassQrScreenProps> = ({
               <form onSubmit={handleSpendSubmit}>
                 <div className="form-grid">
                   <div className="field">
-                    <label htmlFor="partner-select">사용 가맹점 / 체험장 [샘플]</label>
+                    <label htmlFor="partner-select">사용 가맹점 · 체험장</label>
                     <select
                       id="partner-select"
                       value={selectedPartnerId}
@@ -302,16 +299,16 @@ export const PassQrScreen: React.FC<PassQrScreenProps> = ({
           {/* 2. New Demo Pass Issuance */}
           <div className="panel">
             <div className="panel-header">
-              <h2 className="panel-title">2. 신규 데모 머뭄패스 발급</h2>
+              <h2 className="panel-title">신규 머뭄패스 발급</h2>
               <span className="panel-caption num">
-                지급 규정: 1박 30,000원 / 2박 50,000원 / 3박 70,000원
+                1박 30,000원 · 2박 50,000원 · 3박 70,000원
               </span>
             </div>
             <div className="panel-body">
               <form onSubmit={handleIssueSubmit}>
                 <div className="form-grid">
                   <div className="field">
-                    <label htmlFor="holder-name">여행객 성명 (시연용)</label>
+                    <label htmlFor="holder-name">여행객 성명</label>
                     <input
                       id="holder-name"
                       type="text"
@@ -323,7 +320,7 @@ export const PassQrScreen: React.FC<PassQrScreenProps> = ({
                   </div>
 
                   <div className="field">
-                    <label htmlFor="lodging-select">연계 빈집 공유숙박 [샘플]</label>
+                    <label htmlFor="lodging-select">연계 빈집 공유숙박</label>
                     <select
                       id="lodging-select"
                       value={selectedLodgingId}
@@ -358,7 +355,7 @@ export const PassQrScreen: React.FC<PassQrScreenProps> = ({
                     발급 예정 바우처: <strong>{expectedVoucherGrant.toLocaleString()}원</strong>
                   </span>
                   <button id="issue-demo-pass-btn" type="submit" className="btn btn-primary">
-                    데모 머뭄패스 즉시 발급
+                    머뭄패스 발급
                   </button>
                 </div>
               </form>
@@ -368,7 +365,7 @@ export const PassQrScreen: React.FC<PassQrScreenProps> = ({
           {/* 3. Transaction Ledger Table */}
           <div className="panel">
             <div className="panel-header">
-              <h2 className="panel-title">3. 선택 패스 바우처 거래 원장</h2>
+              <h2 className="panel-title">바우처 거래 원장</h2>
               <span className="panel-caption num">총 {activePassTxs.length}건 · 단위: 원</span>
             </div>
             <div className="data-table-wrap">

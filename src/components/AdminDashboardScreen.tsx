@@ -130,26 +130,22 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
     <section aria-label="지자체 운영 통계 및 지역소비 원장">
       <div className="doc-header">
         <div>
-          <div className="doc-kicker">03 / MUNICIPAL ANALYTICS &amp; SETTLEMENT LEDGER</div>
           <h1>지자체 운영 통계 · 가맹점 소비 원장</h1>
-          <p>
-            집계 기간: 2026.07.01 ~ 2026.12.16 (최근 6개월 시연 샘플 기준). 2번 화면에서 실행한 신규 패스 발급 및 QR 바우처 결제가 아래 지표와 차트에 즉시 합산됩니다.
-          </p>
+          <p>집계 기간: 2026.07.01 ~ 2026.12.16 (경산시 5개 읍·면 기준)</p>
         </div>
         <div className="doc-meta-right num">
           <div>
-            실시간 시연 반영: 신규 패스 <strong>+{sessionNewPassesCount}건</strong> · 추가 결제{' '}
+            세션 반영: 신규 패스 <strong>+{sessionNewPassesCount}건</strong> · QR 결제{' '}
             <strong>+{sessionNewSpends.length}건</strong>
           </div>
-          <div>출처: 공모전 시연용 샘플 데이터 (경산시 5개 읍·면 기준)</div>
         </div>
       </div>
 
       {/* 1. Executive Metrics Summary Ledger (NO STAT CARDS) */}
       <div className="panel admin-section">
         <div className="panel-header">
-          <h2 className="panel-title">1. 핵심 운영 지표 요약표</h2>
-          <span className="panel-caption">집계 기간: 2026.07 ~ 2026.12 · 단위: 명 / 건 / 원 / %</span>
+          <h2 className="panel-title">핵심 운영 지표</h2>
+          <span className="panel-caption">2026.07–2026.12 · 단위: 명 / 건 / 원 / %</span>
         </div>
         <div className="data-table-wrap">
           <table className="data-table responsive-ledger">
@@ -223,16 +219,16 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
       <div className="charts-split">
         <div className="panel">
           <div className="panel-header">
-            <h2 className="panel-title">2. 월별 체류 방문객 및 패스 사용 추이</h2>
-            <span className="panel-caption">단위: 명 / 건 · 2026.07–12 [샘플]</span>
+            <h2 className="panel-title">월별 체류 방문객 · 패스 사용</h2>
+            <span className="panel-caption">단위: 명 / 건</span>
           </div>
           <div className="panel-body">
             <div className="chart-wrap">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={monthlySeries} margin={{ top: 10, right: 16, left: -12, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="2 2" stroke="#d4cfc4" />
-                  <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#343d38' }} />
-                  <YAxis tick={{ fontSize: 11, fill: '#343d38' }} />
+                  <CartesianGrid strokeDasharray="2 2" stroke="#e5e1d8" vertical={false} />
+                  <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#343d38' }} axisLine={{ stroke: '#d4cfc4' }} tickLine={false} />
+                  <YAxis tick={{ fontSize: 11, fill: '#343d38' }} axisLine={false} tickLine={false} />
                   <Tooltip />
                   <Legend wrapperStyle={{ fontSize: 12 }} />
                   <Line
@@ -261,8 +257,8 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
 
         <div className="panel">
           <div className="panel-header">
-            <h2 className="panel-title">3. 가맹점·체험장별 바우처 소비 집계 (상위 6개소)</h2>
-            <span className="panel-caption">단위: 만원 · 결제 시연 즉시 반영 [샘플]</span>
+            <h2 className="panel-title">가맹점·체험장별 바우처 소비 (상위 6개소)</h2>
+            <span className="panel-caption">단위: 만원</span>
           </div>
           <div className="panel-body">
             <div className="chart-wrap">
@@ -272,13 +268,15 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
                   layout="vertical"
                   margin={{ top: 6, right: 20, left: 10, bottom: 0 }}
                 >
-                  <CartesianGrid strokeDasharray="2 2" stroke="#d4cfc4" horizontal={false} />
-                  <XAxis type="number" tick={{ fontSize: 11, fill: '#343d38' }} unit="만" />
+                  <CartesianGrid strokeDasharray="2 2" stroke="#e5e1d8" horizontal={false} />
+                  <XAxis type="number" tick={{ fontSize: 11, fill: '#343d38' }} axisLine={{ stroke: '#d4cfc4' }} tickLine={false} unit="만" />
                   <YAxis
                     type="category"
                     dataKey="shortName"
                     width={118}
                     tick={{ fontSize: 11, fill: '#111613' }}
+                    axisLine={false}
+                    tickLine={false}
                   />
                   <Tooltip
                     formatter={(value: unknown) => [
@@ -303,15 +301,15 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
       {/* 3. Regional Occupancy Ledger */}
       <div className="panel admin-section">
         <div className="panel-header">
-          <h2 className="panel-title">4. 경산 읍·면별 빈집 공유숙박 가동률 명세표</h2>
-          <span className="panel-caption">대상: 경산시 5개 읍·면 시연 샘플 숙소 · 단위: %</span>
+          <h2 className="panel-title">읍·면별 빈집 공유숙박 가동률</h2>
+          <span className="panel-caption">경산시 5개 읍·면 · 단위: %</span>
         </div>
         <div className="data-table-wrap">
           <table className="data-table responsive-ledger">
             <thead>
               <tr>
                 <th>읍·면</th>
-                <th>빈집 공유숙박 시설명 [샘플]</th>
+                <th>빈집 공유숙박</th>
                 <th>연계 대표 명소</th>
                 <th>1박 요금</th>
                 <th className="col-num">가동률 (%)</th>
@@ -347,7 +345,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
       {/* 4. Live Pass Issuance & QR Settlement Log */}
       <div className="panel">
         <div className="panel-header">
-          <h2 className="panel-title">5. 실시간 머뭄패스 발급 · QR 결제 원장</h2>
+          <h2 className="panel-title">머뭄패스 발급 · QR 결제 원장</h2>
           <span className="panel-caption num">최근 {Math.min(transactions.length, 10)}건 · 단위: 원</span>
         </div>
         <div className="data-table-wrap">

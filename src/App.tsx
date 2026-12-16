@@ -163,9 +163,8 @@ export function App() {
       <div className="notice-strip">
         <div className="notice-strip-inner">
           <span>
-            제3회 공유숙박을 활용한 지역관광 활성화 방안 공모전 시연 MVP · 표기된 숙소·가맹점·통계는 시연용 샘플 데이터입니다
+            경산 머뭄잇다 시연 프로토타입 · 숙소·가맹점·통계는 시연용 샘플 데이터이며 4대 명소는 실제 경산 관광지입니다.
           </span>
-          <span className="notice-code">DOC-GS-STAYLINK-2026</span>
         </div>
       </div>
 
@@ -178,7 +177,6 @@ export function App() {
             </div>
             <div>
               <div className="brand-title">경산 머뭄패스</div>
-              <div className="brand-sub">GYEONGSAN STAY-LINK PASS</div>
             </div>
           </div>
 
@@ -254,11 +252,9 @@ export function App() {
       <footer className="app-footer">
         <div className="footer-inner">
           <span>
-            <strong>경산 머뭄패스 (Gyeongsan Stay-Link Pass)</strong> · 제3회 공유숙박 지역관광 공모전 시연 프로토타입
+            <strong>경산 머뭄잇다 (Stay-Link Pass)</strong> · 제3회 공유숙박을 활용한 지역관광 활성화 방안 공모전
           </span>
-          <span>
-            의존성 라이선스: React (MIT) · Vite (MIT) · Leaflet (BSD-2-Clause) · qrcode.react (ISC/MIT) · Recharts (MIT) · Lucide (ISC)
-          </span>
+          <span>경산시 5개 읍·면 빈집재생 공유숙박 · 지역 상권 연계 프로토타입</span>
         </div>
       </footer>
 

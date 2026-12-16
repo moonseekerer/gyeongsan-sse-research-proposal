@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { Search, ArrowRight } from 'lucide-react';
+import { Search } from 'lucide-react';
 import {
   CATEGORY_META,
   GYEONGSAN_CENTER,
@@ -167,16 +167,13 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
     <section aria-label="경산시 빈집숙박 및 가맹점 지도 탐색">
       <div className="doc-header">
         <div>
-          <div className="doc-kicker">01 / DIRECTORY &amp; MAP LEDGER</div>
-          <h1>경산시 빈집 공유숙박 · 로컬 가맹점 · 체험 거점 대장</h1>
+          <h1>경산시 빈집 공유숙박 · 가맹점 · 체험 거점</h1>
           <p>
-            대상 권역: 자인면·와촌면·남산면·하양읍·압량읍 (빈집숙박 5 · 로컬상점 5 · 지역체험 4 · 실제 명소 4).
-            숙박 일수에 따라 1박 30,000원 · 2박 50,000원 · 3박 70,000원의 바우처가 연계 가맹점에서 사용됩니다.
+            자인면·와촌면·남산면·하양읍·압량읍 연계 거점. 숙박 일수에 따라 1박 30,000원 · 2박 50,000원 · 3박 70,000원 바우처를 가맹점에서 사용할 수 있습니다.
           </p>
         </div>
         <div className="doc-meta-right num">
-          <div>조회 결과: <strong>{filteredPlaces.length}개소</strong> / 전체 {counts.all}개소</div>
-          <div>데이터 구분: [샘플] 가상 숙소·가맹점 + 경산 실제 명소</div>
+          <div>조회 결과 <strong>{filteredPlaces.length}개소</strong> / 전체 {counts.all}개소</div>
         </div>
       </div>
 
@@ -267,7 +264,6 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
           <div className="panel">
             <div className="panel-header">
               <span className="panel-title">경산시 읍·면 거점 위치도</span>
-              <span className="panel-caption">마커 또는 우측 대장 행 선택 시 상세 명세 표시</span>
             </div>
             <div ref={mapContainerRef} className="map-container" aria-label="경산시 인터랙티브 지도" />
             <div className="map-legend-bar">
@@ -358,8 +354,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                       className="btn btn-primary"
                       onClick={() => onSelectForPassIssue(selectedPlace.id)}
                     >
-                      이 숙소로 데모 머뭄패스 발급
-                      <ArrowRight size={15} strokeWidth={1.75} />
+                      이 숙소로 머뭄패스 발급
                     </button>
                   )}
                   {selectedPlace.voucherEligible && (
@@ -368,8 +363,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                       className="btn btn-accent"
                       onClick={() => onSelectForVoucherSpend(selectedPlace.id)}
                     >
-                      이 가맹점에서 QR 바우처 결제 시연
-                      <ArrowRight size={15} strokeWidth={1.75} />
+                      이 가맹점에서 QR 바우처 결제
                     </button>
                   )}
                 </div>
