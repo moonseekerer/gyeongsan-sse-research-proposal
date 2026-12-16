@@ -555,12 +555,22 @@ button {
   flex-wrap: wrap;
 }
 
-.legend-swatch {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  margin-right: 5px;
-  vertical-align: -1px;
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+}
+
+.legend-icon-badge {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 /* Specification Sheet (Selected Place Detail) */
@@ -625,11 +635,10 @@ button {
 }
 
 .ledger-marker-badge {
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
   color: #ffffff;
-  font-size: 0.72rem;
-  font-weight: 800;
   display: inline-flex;
   align-items: center;
   justify-content: center;

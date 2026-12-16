@@ -64,7 +64,14 @@ export const REGIONS: RegionName[] = ['자인면', '와촌면', '남산면', '�
 
 export const CATEGORY_META: Record<
   PlaceCategory,
-  { label: string; color: string; tagClass: string; shortLabel: string; markerCode: string }
+  {
+    label: string;
+    color: string;
+    tagClass: string;
+    shortLabel: string;
+    markerCode: string;
+    iconPaths: string;
+  }
 > = {
   lodging: {
     label: '빈집 공유숙박',
@@ -72,6 +79,9 @@ export const CATEGORY_META: Record<
     color: '#184c3b',
     tagClass: 'tag-lodging',
     markerCode: '숙',
+    // 한옥 곡선 지붕과 대문 실루엣
+    iconPaths:
+      '<path d="M2.5 10.5C6.5 9.2 9.5 6.8 12 4.2C14.5 6.8 17.5 9.2 21.5 10.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M5 10.5V19.5H19V10.5" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" fill="none"/><path d="M9.8 19.5V14.2H14.2V19.5" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" fill="none"/>',
   },
   shop: {
     label: '로컬 상점',
@@ -79,6 +89,9 @@ export const CATEGORY_META: Record<
     color: '#a93f22',
     tagClass: 'tag-shop',
     markerCode: '상',
+    // 로컬 상점 차양(어닝)과 매대
+    iconPaths:
+      '<path d="M3.5 9.5L5.2 4.5H18.8L20.5 9.5" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" fill="none"/><path d="M3.5 9.5C3.5 11 4.7 12 6.2 12C7.7 12 8.8 11 9.1 9.8C9.5 11 10.6 12 12 12C13.4 12 14.5 11 14.9 9.8C15.2 11 16.3 12 17.8 12C19.3 12 20.5 11 20.5 9.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/><path d="M5.5 12V19.5H18.5V12" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" fill="none"/>',
   },
   experience: {
     label: '지역 체험',
@@ -86,6 +99,9 @@ export const CATEGORY_META: Record<
     color: '#8c6010',
     tagClass: 'tag-experience',
     markerCode: '체',
+    // 공예·체험 꽃별(여원화관/문화체험) 아이콘
+    iconPaths:
+      '<path d="M12 3L14.3 8.8L20.5 9.3L15.8 13.4L17.2 19.5L12 16.2L6.8 19.5L8.2 13.4L3.5 9.3L9.7 8.8L12 3Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" fill="none"/>',
   },
   landmark: {
     label: '대표 명소',
@@ -93,6 +109,9 @@ export const CATEGORY_META: Record<
     color: '#1f4d6e',
     tagClass: 'tag-landmark',
     markerCode: '명',
+    // 팔공산·반곡지 산봉우리와 해
+    iconPaths:
+      '<path d="M3 18.5L9.2 8.2L13.8 15L16.4 11.4L21 18.5H3Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" fill="none"/><circle cx="17.2" cy="6.6" r="1.9" fill="currentColor"/>',
   },
 };
 

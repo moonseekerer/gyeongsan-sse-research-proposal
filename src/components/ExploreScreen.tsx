@@ -17,28 +17,43 @@ interface ExploreScreenProps {
   onSelectForVoucherSpend: (partnerId: string) => void;
 }
 
+const CategoryIcon: React.FC<{ category: PlaceCategory; size?: number }> = ({
+  category,
+  size = 15,
+}) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    aria-hidden="true"
+    dangerouslySetInnerHTML={{ __html: CATEGORY_META[category].iconPaths }}
+  />
+);
+
 const createMarkerIcon = (category: PlaceCategory, isSelected: boolean) => {
   const color = CATEGORY_META[category].color;
-  const size = isSelected ? 30 : 24;
-  const border = isSelected ? '2px solid #111613' : '1.5px solid #ffffff';
-  const outline = isSelected ? 'outline: 2px solid #ffffff;' : '';
+  const size = isSelected ? 34 : 28;
+  const svgSize = isSelected ? 19 : 16;
+  const border = isSelected ? '2.5px solid #111613' : '2px solid #ffffff';
+  const shadow = isSelected
+    ? '0 3px 10px rgba(17,22,19,0.42), 0 0 0 2px #ffffff'
+    : '0 2px 6px rgba(17,22,19,0.32)';
 
   return L.divIcon({
     className: 'custom-gyeongsan-marker',
     html: `<div style="
       width:${size}px;
       height:${size}px;
+      border-radius:7px;
       background:${color};
       color:#ffffff;
       border:${border};
-      ${outline}
+      box-shadow:${shadow};
       display:flex;
       align-items:center;
       justify-content:center;
-      font-weight:800;
-      font-size:${isSelected ? '12px' : '11px'};
-      font-family:'Noto Sans KR', sans-serif;
-    ">${CATEGORY_META[category].markerCode}</div>`,
+    "><svg width="${svgSize}" height="${svgSize}" viewBox="0 0 24 24" fill="none">${CATEGORY_META[category].iconPaths}</svg></div>`,
     iconSize: [size, size],
     iconAnchor: [size / 2, size / 2],
     popupAnchor: [0, -size / 2],
@@ -265,22 +280,17 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
             <div ref={mapContainerRef} className="map-container" aria-label="경산시 인터랙티브 지도" />
             <div className="map-legend-bar">
               <div className="legend-items">
-                <span>
-                  <span className="legend-swatch" style={{ backgroundColor: CATEGORY_META.lodging.color }} />
-                  숙: 빈집숙박
-                </span>
-                <span>
-                  <span className="legend-swatch" style={{ backgroundColor: CATEGORY_META.shop.color }} />
-                  상: 로컬상점
-                </span>
-                <span>
-                  <span className="legend-swatch" style={{ backgroundColor: CATEGORY_META.experience.color }} />
-                  체: 지역체험
-                </span>
-                <span>
-                  <span className="legend-swatch" style={{ backgroundColor: CATEGORY_META.landmark.color }} />
-                  명: 대표명소
-                </span>
+                {(['lodging', 'shop', 'experience', 'landmark'] as PlaceCategory[]).map((cat) => (
+                  <span key={cat} className="legend-item">
+                    <span
+                      className="legend-icon-badge"
+                      style={{ backgroundColor: CATEGORY_META[cat].color }}
+                    >
+                      <CategoryIcon category={cat} size={12} />
+                    </span>
+                    {CATEGORY_META[cat].shortLabel}
+                  </span>
+                ))}
               </div>
               <span>OpenStreetMap · 경산시 권역</span>
             </div>
@@ -396,7 +406,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                       style={{ backgroundColor: meta.color }}
                       aria-hidden="true"
                     >
-                      {meta.markerCode}
+                      <CategoryIcon category={place.category} size={15} />
                     </span>
                     <div className="ledger-row-body">
                       <div className="ledger-row-head">
