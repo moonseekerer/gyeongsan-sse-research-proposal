@@ -398,16 +398,25 @@ button {
 }
 
 .leaflet-popup-content {
-  margin: 11px 28px 11px 13px !important;
-  min-width: 205px;
+  margin: 11px 14px !important;
+  width: auto !important;
+  min-width: 200px;
+  max-width: 246px;
+  box-sizing: border-box;
   font-family: var(--font-sans);
   word-break: keep-all;
+}
+
+.gs-map-popup {
+  width: 100%;
+  overflow-wrap: break-word;
 }
 
 .gs-map-popup-meta {
   font-size: 0.74rem;
   font-weight: 800;
   margin-bottom: 3px;
+  padding-right: 22px;
   white-space: nowrap;
 }
 
