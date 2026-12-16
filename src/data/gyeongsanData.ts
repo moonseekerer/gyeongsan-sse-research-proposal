@@ -437,8 +437,8 @@ export const PLACES_DATA: PlaceItem[] = [
     operatingHours: '상시 개방',
     voucherEligible: false,
     isSampleData: false,
-    officialUrl: 'https://gsctf.or.kr',
-    officialUrlLabel: '경산문화관광재단 안내 ↗',
+    officialUrl: 'https://gsctf.or.kr/user/festival/tour/view?boardIdx=388',
+    officialUrlLabel: '경산문화관광재단 반곡지 안내 ↗',
   },
   {
     id: 'landmark-samseonghyeon',
