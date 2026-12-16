@@ -52,16 +52,21 @@ export const PassQrScreen: React.FC<PassQrScreenProps> = ({
       : lodgings[0].id
   );
   const [nights, setNights] = useState<number>(2);
+  const [actionTab, setActionTab] = useState<'spend' | 'issue'>(
+    preselectedLodgingId && !preselectedPartnerId ? 'issue' : 'spend'
+  );
 
   React.useEffect(() => {
     if (preselectedPartnerId && partners.some((p) => p.id === preselectedPartnerId)) {
       setSelectedPartnerId(preselectedPartnerId);
+      setActionTab('spend');
     }
   }, [preselectedPartnerId, partners]);
 
   React.useEffect(() => {
     if (preselectedLodgingId && lodgings.some((l) => l.id === preselectedLodgingId)) {
       setSelectedLodgingId(preselectedLodgingId);
+      setActionTab('issue');
     }
   }, [preselectedLodgingId, lodgings]);
 
@@ -218,148 +223,155 @@ export const PassQrScreen: React.FC<PassQrScreenProps> = ({
           </div>
         </article>
 
-        {/* Right: Redemption Form, Issuance Form, and Transaction Ledger */}
+        {/* Right: Tabbed Action Panel (QR Spend | Issue Pass) + Transaction Ledger */}
         <div className="pass-right-stack">
-          {/* 1. QR Voucher Payment Simulator */}
           <div className="panel">
-            <div className="panel-header">
-              <h2 className="panel-title">가맹점 QR 바우처 결제</h2>
-              <span className="panel-caption num">
-                결제 가능 잔액: {activePass.balance.toLocaleString()}원
-              </span>
+            <div className="action-tabs" role="tablist" aria-label="머뭄패스 작업 선택">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={actionTab === 'spend'}
+                className={`action-tab ${actionTab === 'spend' ? 'active-accent' : ''}`}
+                onClick={() => setActionTab('spend')}
+              >
+                가맹점 QR 바우처 결제
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={actionTab === 'issue'}
+                className={`action-tab ${actionTab === 'issue' ? 'active' : ''}`}
+                onClick={() => setActionTab('issue')}
+              >
+                신규 머뭄패스 발급
+              </button>
             </div>
-            <div className="panel-body">
-              <form onSubmit={handleSpendSubmit}>
-                <div className="form-grid">
-                  <div className="field">
-                    <label htmlFor="partner-select">사용 가맹점 · 체험장</label>
-                    <select
-                      id="partner-select"
-                      value={selectedPartnerId}
-                      onChange={(e) => setSelectedPartnerId(e.target.value)}
-                    >
-                      {partners.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          [{p.region}] {p.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
 
-                  <div className="field">
-                    <label htmlFor="spend-amount">결제 금액 (원)</label>
-                    <input
-                      id="spend-amount"
-                      type="text"
-                      inputMode="numeric"
-                      className="num"
-                      value={spendAmount === 0 ? '' : String(spendAmount)}
-                      placeholder="예: 10000"
-                      onChange={(e) => {
-                        const digits = e.target.value.replace(/[^0-9]/g, '');
-                        setSpendAmount(digits ? Number(digits) : 0);
-                      }}
-                    />
-                  </div>
-                </div>
-
-                <div className="form-actions">
-                  <div className="seg-group">
-                    {[5000, 10000, 15000, 20000].map((amt) => (
-                      <button
-                        key={amt}
-                        type="button"
-                        className="seg-btn num"
-                        onClick={() => setSpendAmount(Math.min(amt, activePass.balance))}
+            {actionTab === 'spend' ? (
+              <div className="panel-body">
+                <form onSubmit={handleSpendSubmit}>
+                  <div className="form-grid">
+                    <div className="field">
+                      <label htmlFor="partner-select">사용 가맹점 · 체험장</label>
+                      <select
+                        id="partner-select"
+                        value={selectedPartnerId}
+                        onChange={(e) => setSelectedPartnerId(e.target.value)}
                       >
-                        {amt.toLocaleString()}원
-                      </button>
-                    ))}
+                        {partners.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            [{p.region}] {p.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="field">
+                      <label htmlFor="spend-amount">결제 금액 (원)</label>
+                      <input
+                        id="spend-amount"
+                        type="text"
+                        inputMode="numeric"
+                        className="num"
+                        value={spendAmount === 0 ? '' : String(spendAmount)}
+                        placeholder="예: 10000"
+                        onChange={(e) => {
+                          const digits = e.target.value.replace(/[^0-9]/g, '');
+                          setSpendAmount(digits ? Number(digits) : 0);
+                        }}
+                      />
+                    </div>
                   </div>
 
-                  <button
-                    id="simulate-qr-spend-btn"
-                    type="submit"
-                    className="btn btn-accent num"
-                    disabled={activePass.balance < spendAmount || spendAmount <= 0}
-                  >
-                    QR 결제 실행 ({spendAmount.toLocaleString()}원 차감)
-                  </button>
-                </div>
-
-                {activePass.balance < spendAmount && (
-                  <p style={{ fontSize: '0.8rem', color: 'var(--brand-accent)', marginTop: 8 }}>
-                    잔액({activePass.balance.toLocaleString()}원)을 초과하는 금액은 결제할 수 없습니다.
-                  </p>
-                )}
-              </form>
-            </div>
-          </div>
-
-          {/* 2. New Demo Pass Issuance */}
-          <div className="panel">
-            <div className="panel-header">
-              <h2 className="panel-title">신규 머뭄패스 발급</h2>
-              <span className="panel-caption num">
-                1박 30,000원 · 2박 50,000원 · 3박 70,000원
-              </span>
-            </div>
-            <div className="panel-body">
-              <form onSubmit={handleIssueSubmit}>
-                <div className="form-grid">
-                  <div className="field">
-                    <label htmlFor="holder-name">여행객 성명</label>
-                    <input
-                      id="holder-name"
-                      type="text"
-                      value={holderName}
-                      onChange={(e) => setHolderName(e.target.value)}
-                      placeholder="예: 홍길동"
-                      required
-                    />
-                  </div>
-
-                  <div className="field">
-                    <label htmlFor="lodging-select">연계 빈집 공유숙박</label>
-                    <select
-                      id="lodging-select"
-                      value={selectedLodgingId}
-                      onChange={(e) => setSelectedLodgingId(e.target.value)}
-                    >
-                      {lodgings.map((l) => (
-                        <option key={l.id} value={l.id}>
-                          [{l.region}] {l.name}
-                        </option>
+                  <div className="form-actions">
+                    <div className="seg-group">
+                      {[5000, 10000, 15000, 20000].map((amt) => (
+                        <button
+                          key={amt}
+                          type="button"
+                          className="seg-btn num"
+                          onClick={() => setSpendAmount(Math.min(amt, activePass.balance))}
+                        >
+                          {amt.toLocaleString()}원
+                        </button>
                       ))}
-                    </select>
-                  </div>
+                    </div>
 
-                  <div className="field">
-                    <label htmlFor="nights-select">숙박 일수</label>
-                    <select
-                      id="nights-select"
-                      value={nights}
-                      onChange={(e) => setNights(Number(e.target.value))}
+                    <button
+                      id="simulate-qr-spend-btn"
+                      type="submit"
+                      className="btn btn-accent num"
+                      disabled={activePass.balance < spendAmount || spendAmount <= 0}
                     >
-                      {VOUCHER_GRANT_RULES.map((rule) => (
-                        <option key={rule.nights} value={rule.nights}>
-                          {rule.label} ({rule.amount.toLocaleString()}원 지급)
-                        </option>
-                      ))}
-                    </select>
+                      QR 결제 실행 ({spendAmount.toLocaleString()}원 차감)
+                    </button>
                   </div>
-                </div>
 
-                <div className="form-actions">
-                  <span style={{ fontSize: '0.82rem', color: 'var(--ink-secondary)' }} className="num">
-                    발급 예정 바우처: <strong>{expectedVoucherGrant.toLocaleString()}원</strong>
-                  </span>
-                  <button id="issue-demo-pass-btn" type="submit" className="btn btn-primary">
-                    머뭄패스 발급
-                  </button>
-                </div>
-              </form>
-            </div>
+                  {activePass.balance < spendAmount && (
+                    <p style={{ fontSize: '0.8rem', color: 'var(--brand-accent)', marginTop: 8 }}>
+                      잔액({activePass.balance.toLocaleString()}원)을 초과하는 금액은 결제할 수 없습니다.
+                    </p>
+                  )}
+                </form>
+              </div>
+            ) : (
+              <div className="panel-body">
+                <form onSubmit={handleIssueSubmit}>
+                  <div className="form-grid">
+                    <div className="field">
+                      <label htmlFor="holder-name">여행객 성명</label>
+                      <input
+                        id="holder-name"
+                        type="text"
+                        value={holderName}
+                        onChange={(e) => setHolderName(e.target.value)}
+                        placeholder="예: 홍길동"
+                        required
+                      />
+                    </div>
+
+                    <div className="field">
+                      <label htmlFor="lodging-select">연계 빈집 공유숙박</label>
+                      <select
+                        id="lodging-select"
+                        value={selectedLodgingId}
+                        onChange={(e) => setSelectedLodgingId(e.target.value)}
+                      >
+                        {lodgings.map((l) => (
+                          <option key={l.id} value={l.id}>
+                            [{l.region}] {l.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="field">
+                      <label htmlFor="nights-select">숙박 일수</label>
+                      <select
+                        id="nights-select"
+                        value={nights}
+                        onChange={(e) => setNights(Number(e.target.value))}
+                      >
+                        {VOUCHER_GRANT_RULES.map((rule) => (
+                          <option key={rule.nights} value={rule.nights}>
+                            {rule.label} ({rule.amount.toLocaleString()}원 지급)
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="form-actions">
+                    <span style={{ fontSize: '0.84rem', color: 'var(--ink-secondary)' }} className="num">
+                      발급 예정 바우처: <strong>{expectedVoucherGrant.toLocaleString()}원</strong>
+                    </span>
+                    <button id="issue-demo-pass-btn" type="submit" className="btn btn-primary">
+                      머뭄패스 발급
+                    </button>
+                  </div>
+                </form>
+              </div>
+            )}
           </div>
 
           {/* 3. Transaction Ledger Table */}

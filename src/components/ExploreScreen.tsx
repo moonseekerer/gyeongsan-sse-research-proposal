@@ -177,59 +177,56 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
         </div>
       </div>
 
-      {/* Filter Ledger Bar */}
+      {/* Compact 2-Row Filter Bar */}
       <div className="filter-ledger">
-        <div className="filter-row">
-          <span className="filter-label">키워드</span>
+        <div className="filter-row filter-row-top">
           <div className="search-wrap">
             <Search size={15} strokeWidth={1.75} className="search-icon" />
             <input
               id="explore-search-input"
               type="text"
-              placeholder="숙소명, 가맹점명, 권역, 명소 입력 (예: 반곡지, 대추, 갓바위, 자인단오제)"
+              aria-label="거점 검색"
+              placeholder="숙소·가맹점·명소 검색 (예: 반곡지, 대추, 갓바위)"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
           </div>
-        </div>
 
-        <div className="filter-row">
-          <span className="filter-label">분류</span>
           <div className="seg-group" role="group" aria-label="카테고리 필터">
             <button
               type="button"
               className={`seg-btn num ${selectedCategory === 'ALL' ? 'active' : ''}`}
               onClick={() => setSelectedCategory('ALL')}
             >
-              전체 ({counts.all})
+              전체 {counts.all}
             </button>
             <button
               type="button"
               className={`seg-btn num ${selectedCategory === 'lodging' ? 'active' : ''}`}
               onClick={() => setSelectedCategory('lodging')}
             >
-              빈집숙박 ({counts.lodging})
+              빈집숙박 {counts.lodging}
             </button>
             <button
               type="button"
               className={`seg-btn num ${selectedCategory === 'shop' ? 'active' : ''}`}
               onClick={() => setSelectedCategory('shop')}
             >
-              로컬상점 ({counts.shop})
+              로컬상점 {counts.shop}
             </button>
             <button
               type="button"
               className={`seg-btn num ${selectedCategory === 'experience' ? 'active' : ''}`}
               onClick={() => setSelectedCategory('experience')}
             >
-              지역체험 ({counts.experience})
+              지역체험 {counts.experience}
             </button>
             <button
               type="button"
               className={`seg-btn num ${selectedCategory === 'landmark' ? 'active' : ''}`}
               onClick={() => setSelectedCategory('landmark')}
             >
-              대표명소 ({counts.landmark})
+              대표명소 {counts.landmark}
             </button>
           </div>
         </div>
@@ -386,6 +383,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
             ) : (
               filteredPlaces.map((place) => {
                 const isSelected = selectedPlace?.id === place.id;
+                const meta = CATEGORY_META[place.category];
                 return (
                   <button
                     key={place.id}
@@ -393,23 +391,25 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                     className={`ledger-row ${isSelected ? 'selected' : ''}`}
                     onClick={() => handleSelectPlace(place)}
                   >
-                    <div className="ledger-row-head">
-                      <span className="ledger-row-title">{place.name}</span>
-                      <span className="ledger-row-price num">{place.priceRange}</span>
+                    <span
+                      className="ledger-marker-badge"
+                      style={{ backgroundColor: meta.color }}
+                      aria-hidden="true"
+                    >
+                      {meta.markerCode}
+                    </span>
+                    <div className="ledger-row-body">
+                      <div className="ledger-row-head">
+                        <span className="ledger-row-title">{place.name}</span>
+                        <span className="ledger-row-price num">{place.priceRange}</span>
+                      </div>
+                      <div className="ledger-row-meta">
+                        <span className={`tag ${meta.tagClass}`}>{place.region}</span>
+                        <span>·</span>
+                        <span>{place.summary}</span>
+                      </div>
+                      <div className="ledger-row-benefit">{place.highlightBenefit}</div>
                     </div>
-                    <div className="ledger-row-tags">
-                      <span className={`tag ${CATEGORY_META[place.category].tagClass}`}>
-                        {CATEGORY_META[place.category].shortLabel}
-                      </span>
-                      <span className="tag-sample">·</span>
-                      <span className="tag tag-sample">{place.region}</span>
-                      <span className="tag-sample">·</span>
-                      <span className="tag tag-sample">
-                        {place.isSampleData ? '샘플' : '실제 명소'}
-                      </span>
-                    </div>
-                    <div className="ledger-row-summary">{place.summary}</div>
-                    <div className="ledger-row-benefit">혜택: {place.highlightBenefit}</div>
                   </button>
                 );
               })

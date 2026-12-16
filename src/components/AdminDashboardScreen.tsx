@@ -10,6 +10,7 @@ import {
   LineChart,
   Line,
   Legend,
+  LabelList,
 } from 'recharts';
 import {
   BASE_SHOP_SPEND,
@@ -141,77 +142,36 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
         </div>
       </div>
 
-      {/* 1. Executive Metrics Summary Ledger (NO STAT CARDS) */}
-      <div className="panel admin-section">
-        <div className="panel-header">
-          <h2 className="panel-title">핵심 운영 지표</h2>
-          <span className="panel-caption">2026.07–2026.12 · 단위: 명 / 건 / 원 / %</span>
+      {/* 1. Asymmetric Executive KPI Strip (Hero Metric + 3 Secondary Metrics) */}
+      <div className="kpi-strip" aria-label="핵심 운영 지표">
+        <div className="kpi-cell kpi-cell-hero">
+          <div className="kpi-label">가맹점 바우처 총 소비액</div>
+          <div className="kpi-hero-val num">{totalVoucherSpendKRW.toLocaleString()}원</div>
+          <div className="kpi-sub num">
+            가맹점 5 · 체험장 4 합산{sessionSpendTotal > 0 ? ` (세션 +${sessionSpendTotal.toLocaleString()}원)` : ''}
+          </div>
         </div>
-        <div className="data-table-wrap">
-          <table className="data-table responsive-ledger">
-            <thead>
-              <tr>
-                <th>지표 항목</th>
-                <th>집계 기간</th>
-                <th className="col-num">누적 실적</th>
-                <th>단위</th>
-                <th>세부 산출 기준 및 실시간 시연 반영</th>
-                <th>데이터 구분</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td data-label="지표 항목" style={{ fontWeight: 700 }}>누적 체류 방문객</td>
-                <td data-label="집계 기간" className="num">2026.07–2026.12</td>
-                <td data-label="누적 실적" className="col-num num kpi-figure">{totalVisits.toLocaleString()}</td>
-                <td data-label="단위">명</td>
-                <td data-label="세부 기준" className="num">
-                  신규 패스 1건당 평균 2인 (세션 +{sessionNewPassesCount * 2}명)
-                </td>
-                <td data-label="구분">
-                  <span className="tag tag-sample">샘플 + 실시간</span>
-                </td>
-              </tr>
-              <tr>
-                <td data-label="지표 항목" style={{ fontWeight: 700 }}>머뭄패스 누적 사용</td>
-                <td data-label="집계 기간" className="num">2026.07–2026.12</td>
-                <td data-label="누적 실적" className="col-num num kpi-figure">{totalPassesUsed.toLocaleString()}</td>
-                <td data-label="단위">건</td>
-                <td data-label="세부 기준" className="num">
-                  발급 대비 실사용률 87.4% (세션 추가 +{sessionNewSpends.length}건)
-                </td>
-                <td data-label="구분">
-                  <span className="tag tag-sample">샘플 + 실시간</span>
-                </td>
-              </tr>
-              <tr>
-                <td data-label="지표 항목" style={{ fontWeight: 700 }}>가맹점 바우처 총 소비액</td>
-                <td data-label="집계 기간" className="num">2026.07–2026.12</td>
-                <td data-label="누적 실적" className="col-num num kpi-figure" style={{ color: 'var(--brand-accent)' }}>
-                  {totalVoucherSpendKRW.toLocaleString()}
-                </td>
-                <td data-label="단위">원</td>
-                <td data-label="세부 기준" className="num">
-                  가맹점 5 + 체험장 4 합산 (세션 +{sessionSpendTotal.toLocaleString()}원)
-                </td>
-                <td data-label="구분">
-                  <span className="tag tag-sample">샘플 + 실시간</span>
-                </td>
-              </tr>
-              <tr>
-                <td data-label="지표 항목" style={{ fontWeight: 700 }}>빈집 공유숙박 평균 가동률</td>
-                <td data-label="집계 기간" className="num">2026.07–2026.12</td>
-                <td data-label="누적 실적" className="col-num num kpi-figure" style={{ color: 'var(--brand-primary)' }}>
-                  {avgOccupancy}
-                </td>
-                <td data-label="단위">%</td>
-                <td data-label="세부 기준">5개 읍·면 샘플 숙소 실시간 평균 (명세표 연동)</td>
-                <td data-label="구분">
-                  <span className="tag tag-sample">샘플 + 실시간</span>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+
+        <div className="kpi-cell">
+          <div className="kpi-label">누적 체류 방문객</div>
+          <div className="kpi-val num">{totalVisits.toLocaleString()}명</div>
+          <div className="kpi-sub num">
+            신규 패스 1건당 평균 2인{sessionNewPassesCount > 0 ? ` (세션 +${sessionNewPassesCount * 2}명)` : ''}
+          </div>
+        </div>
+
+        <div className="kpi-cell">
+          <div className="kpi-label">머뭄패스 누적 사용</div>
+          <div className="kpi-val num">{totalPassesUsed.toLocaleString()}건</div>
+          <div className="kpi-sub num">
+            발급 대비 실사용률 87.4%{sessionNewSpends.length > 0 ? ` (세션 +${sessionNewSpends.length}건)` : ''}
+          </div>
+        </div>
+
+        <div className="kpi-cell">
+          <div className="kpi-label">빈집 숙박 평균 가동률</div>
+          <div className="kpi-val kpi-val-primary num">{avgOccupancy}%</div>
+          <div className="kpi-sub">5개 읍·면 숙소 실시간 평균</div>
         </div>
       </div>
 
@@ -263,10 +223,10 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
           <div className="panel-body">
             <div className="chart-wrap">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart
+                  <BarChart
                   data={shopSpendData.slice(0, 6)}
                   layout="vertical"
-                  margin={{ top: 6, right: 20, left: 10, bottom: 0 }}
+                  margin={{ top: 6, right: 44, left: 10, bottom: 0 }}
                 >
                   <CartesianGrid strokeDasharray="2 2" stroke="#e5e1d8" horizontal={false} />
                   <XAxis type="number" tick={{ fontSize: 11, fill: '#343d38' }} axisLine={{ stroke: '#d4cfc4' }} tickLine={false} unit="만" />
@@ -290,7 +250,14 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
                     fill="#a93f22"
                     radius={0}
                     isAnimationActive={false}
-                  />
+                  >
+                    <LabelList
+                      dataKey="spendManwon"
+                      position="right"
+                      formatter={(v: unknown) => `${v}만`}
+                      style={{ fontSize: 11, fontWeight: 700, fill: '#343d38' }}
+                    />
+                  </Bar>
                 </BarChart>
               </ResponsiveContainer>
             </div>
