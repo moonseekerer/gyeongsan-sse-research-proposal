@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Map, QrCode, TableProperties, Check } from 'lucide-react';
+import { Map, QrCode, TableProperties, Check, X, Info } from 'lucide-react';
 import { ExploreScreen } from './components/ExploreScreen';
 import { PassQrScreen } from './components/PassQrScreen';
 import { AdminDashboardScreen } from './components/AdminDashboardScreen';
@@ -29,6 +29,31 @@ export function App() {
   const [preselectedLodgingId, setPreselectedLodgingId] = useState<string | undefined>();
   const [preselectedPartnerId, setPreselectedPartnerId] = useState<string | undefined>();
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [showIntroModal, setShowIntroModal] = useState<boolean>(() => {
+    try {
+      return window.sessionStorage.getItem('gs_staylink_intro_seen') !== '1';
+    } catch {
+      return true;
+    }
+  });
+
+  const closeIntroModal = () => {
+    setShowIntroModal(false);
+    try {
+      window.sessionStorage.setItem('gs_staylink_intro_seen', '1');
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  useEffect(() => {
+    if (!showIntroModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeIntroModal();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showIntroModal]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
@@ -249,6 +274,15 @@ export function App() {
           <div className="header-ledger">
             <button
               type="button"
+              className="header-info-btn"
+              onClick={() => setShowIntroModal(true)}
+              title="공모전 출품작 시연 안내 보기"
+            >
+              <Info size={14} strokeWidth={2} />
+              시연 안내
+            </button>
+            <button
+              type="button"
               className="header-balance-btn num"
               onClick={() => setActiveTab('pass')}
               title="활성 머뭄패스 QR 화면으로 이동"
@@ -298,6 +332,69 @@ export function App() {
         <div className="status-banner" role="status" aria-live="polite">
           <Check size={15} strokeWidth={2.25} />
           <span>{statusMessage}</span>
+        </div>
+      )}
+
+      {showIntroModal && (
+        <div
+          className="intro-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="intro-modal-title"
+          onClick={closeIntroModal}
+        >
+          <div className="intro-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="intro-modal-head">
+              <div>
+                <div className="intro-modal-org">
+                  (사)한국관광학회 · 제3회 공유숙박 지역관광 활성화 방안 공모전 출품작
+                </div>
+                <h2 id="intro-modal-title" className="intro-modal-title">
+                  경산 머뭄잇다 (Stay-Link Pass)
+                </h2>
+                <div className="intro-modal-team">참가팀: 고민보다 Go!</div>
+              </div>
+              <button
+                type="button"
+                className="intro-close-btn"
+                onClick={closeIntroModal}
+                aria-label="안내창 닫기"
+              >
+                <X size={18} strokeWidth={2} />
+              </button>
+            </div>
+
+            <div className="intro-modal-body">
+              <p className="intro-modal-lead">
+                경산시 5개 읍·면 빈집재생 공유숙박과 지역 상권·체험·4대 명소를 QR 바우처로 연계하는 시연 프로토타입입니다.
+              </p>
+
+              <ol className="intro-steps">
+                <li>
+                  <strong>지도 · 거점 대장</strong>
+                  <span>5개 읍·면 빈집숙박, 로컬상점, 체험 프로그램과 실제 경산 4대 명소 탐색</span>
+                </li>
+                <li>
+                  <strong>머뭄패스 QR</strong>
+                  <span>1~3박 바우처(3·5·7만 원) 발급, 가맹점 QR 결제 차감 및 명소 스탬프 적립</span>
+                </li>
+                <li>
+                  <strong>운영 대시보드</strong>
+                  <span>시연 중 발급·결제한 내역이 지자체 소비 지표와 숙소 가동률에 실시간 연동</span>
+                </li>
+              </ol>
+
+              <div className="intro-modal-note">
+                경산 4대 대표 명소와 공식 링크는 실제 정보이며, 숙소·가맹점·통계 수치는 공모전 시연용 샘플 데이터입니다.
+              </div>
+            </div>
+
+            <div className="intro-modal-foot">
+              <button type="button" className="btn btn-primary" onClick={closeIntroModal}>
+                시연 시작하기
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>
