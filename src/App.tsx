@@ -173,7 +173,43 @@ export function App() {
         <div className="header-inner">
           <div className="brand-lockup">
             <div className="brand-seal" aria-hidden="true">
-              경
+              <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+                {/* 한옥 곡선 처마 */}
+                <path
+                  d="M3.5 13.8C9.2 12 12.8 9 16 5.6C19.2 9 22.8 12 28.5 13.8"
+                  stroke="#ffffff"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                {/* 기둥 처마선 */}
+                <path
+                  d="M7.5 13.2V15.4M24.5 13.2V15.4"
+                  stroke="#ffffff"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  opacity="0.7"
+                />
+                {/* 숙소-상권 연결 고리 (잇다) */}
+                <rect
+                  x="6.2"
+                  y="17.5"
+                  width="11.4"
+                  height="7.4"
+                  rx="3.7"
+                  stroke="#ffffff"
+                  strokeWidth="2.2"
+                />
+                <rect
+                  x="14.4"
+                  y="17.5"
+                  width="11.4"
+                  height="7.4"
+                  rx="3.7"
+                  stroke="#f2c48d"
+                  strokeWidth="2.2"
+                />
+              </svg>
             </div>
             <div>
               <div className="brand-title">경산 머뭄패스</div>
