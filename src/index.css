@@ -399,29 +399,31 @@ button {
 }
 
 .leaflet-popup-content {
-  margin: 9px 11px !important;
+  margin: 11px 28px 11px 13px !important;
+  min-width: 205px;
   font-family: var(--font-sans);
   word-break: keep-all;
 }
 
 .gs-map-popup-meta {
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   font-weight: 800;
-  margin-bottom: 2px;
+  margin-bottom: 3px;
+  white-space: nowrap;
 }
 
 .gs-map-popup-title {
-  font-size: 0.84rem;
+  font-size: 0.88rem;
   font-weight: 800;
   color: var(--ink-primary);
-  margin-bottom: 3px;
-  line-height: 1.3;
+  margin-bottom: 4px;
+  line-height: 1.35;
 }
 
 .gs-map-popup-summary {
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   color: var(--ink-secondary);
-  line-height: 1.4;
+  line-height: 1.45;
 }
 
 /* ================================

@@ -146,7 +146,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
           <div class="gs-map-popup-title">${place.name}</div>
           <div class="gs-map-popup-summary">${place.summary}</div>
         </div>`,
-        { maxWidth: 230 }
+        { minWidth: 220, maxWidth: 280 }
       );
 
       marker.on('click', () => {
