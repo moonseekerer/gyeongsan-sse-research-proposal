@@ -131,7 +131,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
     <section aria-label="지자체 운영 통계 및 지역소비 원장">
       <div className="doc-header">
         <div>
-          <h1>지자체 운영 통계 · 가맹점 소비 원장</h1>
+          <h1>지자체 운영 대시보드</h1>
           <p>집계 기간: 2026.07.01 ~ 2026.12.16 (경산시 5개 읍·면 기준)</p>
         </div>
         <div className="doc-meta-right num">

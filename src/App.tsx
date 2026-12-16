@@ -242,7 +242,7 @@ export function App() {
               onClick={() => setActiveTab('admin')}
             >
               <TableProperties size={15} strokeWidth={1.75} />
-              운영 통계 원장
+              운영 대시보드
             </button>
           </nav>
 
