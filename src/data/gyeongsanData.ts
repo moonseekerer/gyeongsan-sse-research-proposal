@@ -21,6 +21,8 @@ export interface PlaceItem {
   occupancyRate?: number;
   maxGuests?: number;
   linkedLandmark?: string;
+  officialUrl?: string;
+  officialUrlLabel?: string;
 }
 
 export interface StayPass {
@@ -415,6 +417,8 @@ export const PLACES_DATA: PlaceItem[] = [
     operatingHours: '상시 개방',
     voucherEligible: false,
     isSampleData: false,
+    officialUrl: 'http://www.seonbonsa.org',
+    officialUrlLabel: '선본사 공식 홈페이지 ↗',
   },
   {
     id: 'landmark-bangokji',
@@ -433,6 +437,8 @@ export const PLACES_DATA: PlaceItem[] = [
     operatingHours: '상시 개방',
     voucherEligible: false,
     isSampleData: false,
+    officialUrl: 'https://gsctf.or.kr',
+    officialUrlLabel: '경산문화관광재단 안내 ↗',
   },
   {
     id: 'landmark-samseonghyeon',
@@ -451,6 +457,8 @@ export const PLACES_DATA: PlaceItem[] = [
     operatingHours: '09:30 ~ 18:00 (월요일 휴관)',
     voucherEligible: false,
     isSampleData: false,
+    officialUrl: 'http://samseonghyeon.gbgs.go.kr',
+    officialUrlLabel: '삼성현역사문화공원 홈페이지 ↗',
   },
   {
     id: 'landmark-jaindano',
@@ -469,6 +477,8 @@ export const PLACES_DATA: PlaceItem[] = [
     operatingHours: '09:00 ~ 18:00',
     voucherEligible: false,
     isSampleData: false,
+    officialUrl: 'http://jaindano.or.kr',
+    officialUrlLabel: '경산자인단오제 공식 홈페이지 ↗',
   },
 ];
 

@@ -350,7 +350,9 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                 </tbody>
               </table>
 
-              {(selectedPlace.category === 'lodging' || selectedPlace.voucherEligible) && (
+              {(selectedPlace.category === 'lodging' ||
+                selectedPlace.voucherEligible ||
+                selectedPlace.officialUrl) && (
                 <div
                   className="panel-body"
                   style={{ borderTop: '1px solid var(--rule-hairline)', display: 'flex', gap: 8, flexWrap: 'wrap' }}
@@ -372,6 +374,17 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                     >
                       이 가맹점에서 QR 바우처 결제
                     </button>
+                  )}
+                  {selectedPlace.officialUrl && (
+                    <a
+                      href={selectedPlace.officialUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn"
+                      style={{ textDecoration: 'none' }}
+                    >
+                      {selectedPlace.officialUrlLabel ?? '공식 홈페이지 바로가기 ↗'}
+                    </a>
                   )}
                 </div>
               )}
