@@ -276,7 +276,7 @@ export function App() {
               type="button"
               className="header-info-btn"
               onClick={() => setShowIntroModal(true)}
-              title="공모전 출품작 시연 안내 보기"
+              title="연구계획서 시연 안내 보기"
             >
               <Info size={14} strokeWidth={2} />
               시연 안내
@@ -322,7 +322,7 @@ export function App() {
       <footer className="app-footer">
         <div className="footer-inner">
           <span>
-            <strong>경산 머뭄잇다 (Stay-Link Pass)</strong> · 제3회 공유숙박을 활용한 지역관광 활성화 방안 공모전
+            <strong>경산 머뭄잇다 (Stay-Link Pass)</strong> · 영남대학교 대학원 사회연대경제론 연구계획서 시제품
           </span>
           <span>경산시 5개 읍·면 빈집재생 공유숙박 · 지역 상권 연계 프로토타입</span>
         </div>
@@ -347,12 +347,12 @@ export function App() {
             <div className="intro-modal-head">
               <div>
                 <div className="intro-modal-org">
-                  (사)한국관광학회 · 제3회 공유숙박 지역관광 활성화 방안 공모전 출품작
+                  영남대학교 대학원 사회연대경제론 · 기말과제 연구계획서 시제품
                 </div>
                 <h2 id="intro-modal-title" className="intro-modal-title">
                   경산 머뭄잇다 (Stay-Link Pass)
                 </h2>
-                <div className="intro-modal-team">참가팀: 고민보다 Go!</div>
+                <div className="intro-modal-team">비인구감소지역 농촌 빈집재생 공유숙박 거버넌스 및 지역순환 모형</div>
               </div>
               <button
                 type="button"
@@ -385,7 +385,7 @@ export function App() {
               </ol>
 
               <div className="intro-modal-note">
-                경산 4대 대표 명소와 공식 링크는 실제 정보이며, 숙소·가맹점·통계 수치는 공모전 시연용 샘플 데이터입니다.
+                경산 4대 대표 명소와 공식 링크는 실제 정보이며, 화면 내 개별 숙소·가맹점·바우처·매출 수치는 시연용 가상(샘플) 데이터입니다.
               </div>
             </div>
 
